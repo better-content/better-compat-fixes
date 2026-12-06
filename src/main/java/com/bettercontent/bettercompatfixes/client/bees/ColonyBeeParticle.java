@@ -29,7 +29,8 @@ public final class ColonyBeeParticle extends TextureSheetParticle {
         angle = random.nextDouble() * Math.PI * 2;
         radius = 0.7 + random.nextDouble() * 1.2;
         lifetime = LIFETIME;
-        quadSize = 0.055f;
+        // Half-width of the textured quad; only five of eight columns contain the bee.
+        quadSize = 0.16f;
         hasPhysics = false;
         pickSprite(sprites);
     }

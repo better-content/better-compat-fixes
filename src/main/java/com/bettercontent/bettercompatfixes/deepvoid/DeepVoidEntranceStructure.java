@@ -26,7 +26,7 @@ public final class DeepVoidEntranceStructure extends Structure {
         final BlockPos bore = new BlockPos(context.chunkPos().getMiddleBlockX(),
                 context.heightAccessor().getMinBuildHeight(), context.chunkPos().getMiddleBlockZ());
         return Optional.of(new GenerationStub(bore, pieces -> pieces.addPiece(
-                new DeepVoidEntrancePiece(context.structureTemplateManager(), name, bore))));
+                new DeepVoidEntrancePiece(context.structureTemplateManager(), name, bore, context.heightAccessor().getMaxBuildHeight() - 1))));
     }
 
     @Override public StructureType<?> type() { return DeepVoidStructures.TYPE.get(); }

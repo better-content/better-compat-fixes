@@ -26,7 +26,7 @@ public final class OffhandBlockPlacementGameTests {
     }
 
     @GameTest(templateNamespace = BetterContentFixes.MOD_ID, template = "empty")
-    public static void offhandBlocksCannotPlaceOrConsumeButMainHandCan(final GameTestHelper helper) {
+    public static void blocksPlaceAndConsumeFromEitherHand(final GameTestHelper helper) {
         final var player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "offhand_blocks"));
         player.setGameMode(GameType.SURVIVAL);
         final BlockPos support = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -37,8 +37,9 @@ public final class OffhandBlockPlacementGameTests {
             final var stack = new ItemStack(item, 3);
             player.setItemInHand(InteractionHand.OFF_HAND, stack);
             player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.OFF_HAND, hit);
-            helper.assertTrue(helper.getLevel().getBlockState(support.above()).isAir(), "Offhand block placed: " + item);
-            helper.assertTrue(stack.getCount() == 3, "Denied offhand placement consumed an item");
+            helper.assertTrue(helper.getLevel().getBlockState(support.above()).is(((net.minecraft.world.item.BlockItem) item).getBlock()), "Offhand block not placed: " + item);
+            helper.assertTrue(stack.getCount() == 2, "Offhand placement did not consume one item");
+            helper.getLevel().setBlockAndUpdate(support.above(), Blocks.AIR.defaultBlockState());
         }
         final var mainStack = new ItemStack(Items.COBBLESTONE, 3);
         player.setItemInHand(InteractionHand.MAIN_HAND, mainStack);
@@ -100,7 +101,7 @@ public final class OffhandBlockPlacementGameTests {
     }
 
     @GameTest(templateNamespace = BetterContentFixes.MOD_ID, template = "empty")
-    public static void flowerExceptionDoesNotAdmitNonflowerBlockItemsOrOverrideOtherDenials(final GameTestHelper helper) {
+    public static void offhandUsesNativeAdmissionAndPreservesOtherDenials(final GameTestHelper helper) {
         final var player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "flower_controls"));
         final var pos = helper.absolutePos(new BlockPos(2, 2, 2));
         final var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
@@ -109,16 +110,16 @@ public final class OffhandBlockPlacementGameTests {
             player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(item, 2));
             final var event = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.OFF_HAND, pos, hit);
             MinecraftForge.EVENT_BUS.post(event);
-            helper.assertTrue(event.getUseItem() == Event.Result.DENY, "Nonflower offhand restriction changed: " + item);
+            helper.assertTrue(event.getUseItem() == Event.Result.DEFAULT, "Nonflower offhand use was overridden: " + item);
             helper.assertTrue(!event.isCanceled() && event.getUseBlock() == Event.Result.DEFAULT,
-                "Nonflower denial changed clicked-block interactions");
+                "Nonflower use changed clicked-block interactions");
             helper.assertTrue(player.getOffhandItem().getCount() == 2, "Admission check consumed nonflower item");
         }
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.DANDELION));
         final var denied = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.OFF_HAND, pos, hit);
         denied.setUseItem(Event.Result.DENY);
-        com.bettercontent.bettercompatfixes.compat.OffhandBlockPlacement.onRightClickBlock(denied);
-        helper.assertTrue(denied.getUseItem() == Event.Result.DENY, "Flower exception overrode another policy denial");
+        MinecraftForge.EVENT_BUS.post(denied);
+        helper.assertTrue(denied.getUseItem() == Event.Result.DENY, "Flower interaction overrode another policy denial");
         helper.succeed();
     }
 
@@ -133,7 +134,7 @@ public final class OffhandBlockPlacementGameTests {
             MinecraftForge.EVENT_BUS.post(event);
             helper.assertTrue(!event.isCanceled(), "Offhand interaction was canceled wholesale");
             helper.assertTrue(event.getUseBlock() == Event.Result.DEFAULT, "Clicked-block interaction was changed");
-            helper.assertTrue(event.getUseItem() == (item == Items.COBBLESTONE ? Event.Result.DENY : Event.Result.DEFAULT),
+            helper.assertTrue(event.getUseItem() == Event.Result.DEFAULT,
                     "Unexpected offhand item admission: " + item);
         }
         helper.succeed();

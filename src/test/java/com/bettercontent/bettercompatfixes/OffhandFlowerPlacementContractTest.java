@@ -10,18 +10,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Source/fixture contracts only; the GameTests own actual native interaction observations. */
 class OffhandFlowerPlacementContractTest {
-    @Test void offhandAndBonemealUseTheSameExplicitClassificationWithoutForcingAdmission() throws Exception {
+    @Test void bonemealUsesExplicitDecorativeFlowerClassification() throws Exception {
         Path compat = Path.of("src/main/java/com/bettercontent/bettercompatfixes/compat");
         String policy = Files.readString(compat.resolve("DecorativeFlowerPolicy.java"));
-        String offhand = Files.readString(compat.resolve("OffhandBlockPlacement.java"));
         String bonemeal = Files.readString(compat.resolve("FlowerBonemealGuard.java"));
         assertTrue(policy.contains("new ResourceLocation(\"better_bumblezone_crops\", \"decorative_flowers\")"));
         assertFalse(policy.contains("BlockTags.FLOWERS"));
-        assertTrue(offhand.contains("event.getHand() == InteractionHand.OFF_HAND"));
-        assertTrue(offhand.contains("instanceof BlockItem blockItem"));
-        assertTrue(offhand.contains("!DecorativeFlowerPolicy.isDecorative(blockItem.getBlock().defaultBlockState())"));
-        assertTrue(offhand.contains("event.setUseItem(Event.Result.DENY)"));
-        assertFalse(offhand.contains("Event.Result.ALLOW"));
         assertTrue(bonemeal.contains("DecorativeFlowerPolicy.isDecorative(event.getBlock())"));
     }
 

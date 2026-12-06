@@ -34,20 +34,42 @@ public final class DeepVoidEntranceGameTests {
         int index = 0;
         for (String name : DeepVoidEntranceStructure.TEMPLATES) {
             BlockPos bore = new BlockPos(128 + index++ * 64, -128, 128);
-            var piece = new DeepVoidEntrancePiece(level.getStructureManager(), new ResourceLocation("the_deep_void", name), bore);
+            var piece = new DeepVoidEntrancePiece(level.getStructureManager(), new ResourceLocation("the_deep_void", name), bore, 64);
             var restored = new DeepVoidEntrancePiece(level.getStructureManager(), piece.createTag(StructurePieceSerializationContext.fromLevel(level)));
             helper.assertTrue(restored.bore().equals(bore) && restored.getBoundingBox().equals(piece.getBoundingBox()), "Saved piece fidelity: " + name);
             var bounds = piece.getBoundingBox();
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                level.setBlock(bore.offset(x, 0, z), Blocks.BEDROCK.defaultBlockState(), 2);
+                level.setBlock(new BlockPos(bore.getX() + x, 64, bore.getZ() + z), Blocks.STONE.defaultBlockState(), 2);
+            }
+            // Compare the undisturbed front half of the ruin floor to native template placement.
+            var nativeTemplate = level.getStructureManager().get(new ResourceLocation("the_deep_void", name)).orElseThrow();
+            var size = nativeTemplate.getSize();
+            var origin = bore.offset(-size.getX() / 2, 0, -size.getZ() - 3);
+            var floor = BlockPos.betweenClosedStream(origin, origin.offset(size.getX() - 1, 0, size.getZ() / 2 - 1))
+                    .map(BlockPos::immutable).toList();
+            for (var p : floor) {
+                level.setBlock(p, Blocks.BEDROCK.defaultBlockState(), 2);
+                level.setBlock(p.offset(0, 0, 512), Blocks.BEDROCK.defaultBlockState(), 2);
+            }
+            var reference = origin.offset(0, 0, 512);
+            nativeTemplate.placeInWorld(level, reference, reference, new net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings()
+                    .setIgnoreEntities(true).setKnownShape(true).addProcessor(net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor.STRUCTURE_BLOCK), RandomSource.create(42), 2);
             for (int cx = bounds.minX() >> 4; cx <= bounds.maxX() >> 4; cx++) {
                 for (int cz = bounds.minZ() >> 4; cz <= bounds.maxZ() >> 4; cz++) {
-                    var clip = new BoundingBox(cx * 16, -128, cz * 16, cx * 16 + 15, level.getMaxBuildHeight() - 1, cz * 16 + 15);
+                    var clip = new BoundingBox(cx * 16, level.getMinBuildHeight() + 1, cz * 16, cx * 16 + 15, level.getMaxBuildHeight() - 1, cz * 16 + 15);
                     // Sentinel just outside the current chunk must survive each independent placement.
                     BlockPos sentinel = new BlockPos(cx * 16 + 16, -128, cz * 16);
+                    var previous = level.getBlockState(sentinel);
                     level.setBlock(sentinel, Blocks.BARRIER.defaultBlockState(), 2);
                     piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(),
                             RandomSource.create(42), clip, new ChunkPos(cx, cz), bore);
                     helper.assertTrue(level.getBlockState(sentinel).is(Blocks.BARRIER), "Cross-chunk write: " + name);
+                    level.setBlock(sentinel, previous, 2);
                 }
+            }
+            for (var p : floor) {
+                helper.assertTrue(level.getBlockState(p).equals(level.getBlockState(p.offset(0, 0, 512))), "Clipped ruin floor: " + name + " at " + p);
             }
             for (int y = bore.getY(); y <= bounds.maxY(); y++) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
                 helper.assertTrue(level.getBlockState(bore.offset(x, y - bore.getY(), z)).isAir(), "Blocked bore: " + name);

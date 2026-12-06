@@ -276,7 +276,11 @@ repositories {
     maven("https://repo.spongepowered.org/repository/maven-public/")
     maven("https://thedarkcolour.github.io/KotlinForForge/")
     maven("https://maven.llamalad7.mixinextras.org/releases/")
-    maven("https://maven.bawnorton.com/releases") { content { includeGroup("com.github.bawnorton.mixinsquared") } }
+    // Resolve JarJar's MixinSquared range against the publisher, not unrelated mirrors.
+    exclusiveContent {
+        forRepository { maven("https://maven.bawnorton.com/releases") }
+        filter { includeGroup("com.github.bawnorton.mixinsquared") }
+    }
     maven("https://maven.valkyrienskies.org") { content { includeGroup("org.valkyrienskies.core") } }
     maven("https://www.cursemaven.com") { content { includeGroup("curse.maven") } }
     mavenCentral()

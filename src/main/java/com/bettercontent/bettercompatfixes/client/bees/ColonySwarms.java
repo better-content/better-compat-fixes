@@ -10,6 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraftforge.api.distmarker.Dist;
@@ -71,10 +73,27 @@ public final class ColonySwarms {
             DecodedColorScope.Sample appearance = bodyColor(entity);
             if (!appearance.known()) continue;
             BlockPos pos = entity.getBlockPos();
-            mc.level.addParticle(new TintedBeeOptions(appearance.rgb()), pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0, 0, 0);
+            Vec3 origin = flightOrigin(pos, mc.player.position(), p -> mc.level.hasChunkAt(p) && mc.level.isEmptyBlock(p));
+            if (origin == null) continue;
+            mc.level.addParticle(new TintedBeeOptions(appearance.rgb()), origin.x, origin.y, origin.z, 0, 0, 0);
             expiry.addLast(time + ColonyBeeParticle.LIFETIME + 1);
             emissions++;
         }
+    }
+
+    /** Tree nests can hang immediately below leaves. Start in air, not inside the canopy. */
+    static Vec3 flightOrigin(BlockPos pos, Vec3 viewer, java.util.function.Predicate<BlockPos> open) {
+        Vec3 center = Vec3.atCenterOf(pos);
+        if (open.test(pos.above())) return center.add(0, 0.65, 0);
+        Vec3 nearest = null;
+        for (Direction face : Direction.Plane.HORIZONTAL) {
+            BlockPos side = pos.relative(face);
+            if (!open.test(side)) continue;
+            Vec3 candidate = Vec3.atCenterOf(side);
+            if (nearest == null || candidate.distanceToSqr(viewer) < nearest.distanceToSqr(viewer)) nearest = candidate;
+        }
+        if (nearest != null) return nearest;
+        return open.test(pos.below()) ? Vec3.atCenterOf(pos.below()) : null;
     }
 
     /** Loaded only after optional-mod admission; absence never links native bee classes. */

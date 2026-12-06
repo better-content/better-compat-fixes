@@ -8,6 +8,8 @@
     "malum.SpectatorNaturalSpiritCollectionMixin",
     "sophisticatedbackpacks.SpectatorWornMagnetMixin",
     "rbp.BlockOperationSchedulerMixin",
+    "rbp.AnchoredLadderPhysicsMixin",
+    "minecraft.AnchoredLadderMixin",
     "prettypipes.PressurizerBlockEntityMixin",
     "prettypipes.PressurizerContainerMixin",
     "curios.CurioInventoryWrapperMixin",
