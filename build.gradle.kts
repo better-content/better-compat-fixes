@@ -276,7 +276,7 @@ repositories {
     maven("https://repo.spongepowered.org/repository/maven-public/")
     maven("https://thedarkcolour.github.io/KotlinForForge/")
     maven("https://maven.llamalad7.mixinextras.org/releases/")
-    // Resolve JarJar's MixinSquared range against the publisher, not unrelated mirrors.
+    // Resolve the pinned MixinSquared artifact from its publisher, not unrelated mirrors.
     exclusiveContent {
         forRepository { maven("https://maven.bawnorton.com/releases") }
         filter { includeGroup("com.github.bawnorton.mixinsquared") }
@@ -486,7 +486,9 @@ dependencies {
     // An upstream Mixin config is not controlled by our IMixinConfigPlugin. MixinSquared's
     // Forge extension cancels the three exact foreign Mixins before target application.
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:$mixinSquaredVersion")!!)
-    implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-forge:[$mixinSquaredVersion,0.3.8)")!!)
+    // Resolve a fixed artifact; the compatibility range belongs in Forge's JarJar metadata.
+    val squared = implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-forge:$mixinSquaredVersion")!!)!!
+    jarJar.ranged(squared, "[$mixinSquaredVersion,0.3.8)")
     testImplementation("com.github.bawnorton.mixinsquared:mixinsquared-common:$mixinSquaredVersion")
     // The pinned optional village listener is exercised only in source-native fixtures.
     if (!providers.gradleProperty("withoutGeneticAnimalsFixture").map(String::toBooleanStrict).getOrElse(false)) {

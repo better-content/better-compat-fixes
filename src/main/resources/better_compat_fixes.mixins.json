@@ -10,6 +10,7 @@
     "rbp.BlockOperationSchedulerMixin",
     "rbp.AnchoredLadderPhysicsMixin",
     "minecraft.AnchoredLadderMixin",
+    "minecraft.ChunkMapRecipientLevelMixin",
     "prettypipes.PressurizerBlockEntityMixin",
     "prettypipes.PressurizerContainerMixin",
     "curios.CurioInventoryWrapperMixin",
@@ -114,6 +115,9 @@
     "weather2.CoroUtilCompatibilityMixin"
   ],
   "client": [
+    "rodline.RodPoseMixin",
+    "rodline.FishingLineMixin",
+    "chunksfadein.LodMaskTextureMixin",
     "minecraft.WorldSelectionContrastMixin",
     "emi.RecipeScreenMixin",
     "emi.EmiApiMixin",

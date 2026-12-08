@@ -119,6 +119,16 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(final String targetClassName, final String mixinClassName) {
         final LoadingModList mods = FMLLoader.getLoadingModList();
+        if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.rodline.")) {
+            return hasVersion(mods, "epicfight", "20.14.17")
+                    && hasVersion(mods, "starcatcher", "2.2.1-FORGE-1.20.1");
+        }
+        if (mixinClassName.endsWith(".minecraft.ChunkMapRecipientLevelMixin")) {
+            return hasMods(mods, "c2me");
+        }
+        if (mixinClassName.endsWith(".chunksfadein.LodMaskTextureMixin")) {
+            return hasVersion(mods, "chunksfadein", "3.0.20-1.20");
+        }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.caravan.")) {
             if (!hasMods(mods, "born_in_chaos_v1")) return false;
             if (!hasVersion(mods, "born_in_chaos_v1", "1.7.5")) {
