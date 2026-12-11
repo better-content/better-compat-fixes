@@ -17,6 +17,7 @@ public abstract class ItemStackTooltipMixin {
     private List<Component> bettercontent$ownedTooltip(Player player, TooltipFlag flag, Operation<List<Component>> original) {
         ItemStack stack = (ItemStack)(Object)this;
         // Do not run modal upstream construction for owned stacks: it can initialize inventory NBT.
-        return ToolTooltipOwner.owns(stack) ? ToolTooltipOwner.render(stack) : original.call(player, flag);
+        return !ToolTooltipOwner.isDetached(stack) && ToolTooltipOwner.owns(stack)
+                ? ToolTooltipOwner.render(stack, player, flag) : original.call(player, flag);
     }
 }

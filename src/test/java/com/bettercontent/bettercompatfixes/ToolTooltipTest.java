@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 
 public class ToolTooltipTest {
     private static final Path JAVA = Path.of("src/main/java/com/bettercontent/bettercompatfixes");
-    private static final Path RESOURCE = Path.of("src/main/resources/assets/better_compat_fixes/tooltips/effects.json");
+    private static final Path LEGACY = Path.of("src/test/java/com/bettercontent/bettercompatfixes");
+    private static final Path RESOURCE = Path.of("src/test/resources/assets/better_compat_fixes/tooltips/effects.json");
 
     @Test void affixAttackSpeedUsesItemAttributeExactlyOnceAndVanillaOperationOrder() {
         UUID speed = UUID.randomUUID(), affix = UUID.randomUUID(), multiply = UUID.randomUUID();
@@ -56,6 +57,21 @@ public class ToolTooltipTest {
         assertEquals(List.of("Ammo", "Destroys itself on landing", "Returns"), ToolTooltipRenderer.render(snapshot).stream().map(Component::getString).toList());
     }
 
+    @Test void runtimeUsesNativeProvidersAndDoesNotShipTheHistoricalCatalogue() throws Exception {
+        try (var jar = new java.util.jar.JarFile("build/reobfJarJar/output.jar")) {
+            assertNull(jar.getEntry("assets/better_compat_fixes/tooltips/effects.json"));
+            assertTrue(jar.stream().noneMatch(entry -> entry.getName().endsWith("/ToolTooltipSummaryProvider.class")
+                    || entry.getName().endsWith("/ToolTooltipCatalogue.class")));
+            var config = jar.getJarEntry("better_compat_fixes.tooltips.mixins.json");
+            try (var stream = jar.getInputStream(config)) {
+                var mixins = JsonParser.parseString(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject().getAsJsonArray("client");
+                assertEquals(List.of("ItemStackTooltipMixin", "NativeToolRowsMixin"),
+                        mixins.asList().stream().map(com.google.gson.JsonElement::getAsString).toList());
+            }
+        }
+    }
+
     @Test void catalogueHas44ActionProfilesAndMixedCapabilitiesRatherThanWholeNameFiltering() throws Exception {
         var json = JsonParser.parseString(Files.readString(RESOURCE)).getAsJsonObject();
         var data = ToolTooltipCatalogue.parse(json);
@@ -80,7 +96,7 @@ public class ToolTooltipTest {
         assertTrue(boundary.contains("original.call(player, flag)"));
         String owner = Files.readString(JAVA.resolve("client/tooltip/ToolTooltipOwner.java"));
         assertTrue(owner.contains("original.copy()"));
-        String provider = Files.readString(JAVA.resolve("client/tooltip/ToolTooltipSummaryProvider.java"));
+        String provider = Files.readString(LEGACY.resolve("client/tooltip/ToolTooltipSummaryProvider.java"));
         assertTrue(provider.contains("ToolStack.copyFrom(detached)"));
         assertTrue(provider.contains("ToolCapabilities.hasMiningDefinition(item.getToolDefinition())"));
         assertTrue(provider.contains("ToolStack.isInitialized(detached)"));
@@ -99,9 +115,9 @@ public class ToolTooltipTest {
     }
 
     @Test void optionalToolSummaryUsesIsolatedTypedAdaptersAndKeepsDetachedStack() throws Exception {
-        String dispatcher = Files.readString(JAVA.resolve("client/tooltip/ExternalToolTooltipSummary.java"));
-        String blood = Files.readString(JAVA.resolve("client/tooltip/BloodMagicTooltipAdapter.java"));
-        String ars = Files.readString(JAVA.resolve("client/tooltip/ArsReactiveTooltipAdapter.java"));
+        String dispatcher = Files.readString(LEGACY.resolve("client/tooltip/ExternalToolTooltipSummary.java"));
+        String blood = Files.readString(LEGACY.resolve("client/tooltip/BloodMagicTooltipAdapter.java"));
+        String ars = Files.readString(LEGACY.resolve("client/tooltip/ArsReactiveTooltipAdapter.java"));
         assertTrue(dispatcher.contains("BloodMagicTooltipAdapter.contribute(detached, capabilities, effects)"));
         assertTrue(dispatcher.contains("ArsReactiveTooltipAdapter.contribute(detached, effects)"));
         assertTrue(dispatcher.contains("ModList.get().isLoaded(\"bloodmagic\")"));

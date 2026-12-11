@@ -141,6 +141,8 @@ val tooltipFixture by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
     runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
 }
+// The historical tooltip comparison fixtures use the same optional APIs as the prior renderer.
+sourceSets.test { compileClasspath += sourceSets.main.get().compileClasspath }
 // Sixth profile only; fixture output is never included in any production/source archive.
 val nativeForgeApiFixture by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath + nativeFixture.output
@@ -1459,19 +1461,11 @@ val verifyRuntimeColonyEmi by tasks.registering {
             fun bytes(path: String) = zip.getInputStream(zip.getEntry(path)
                 ?: throw GradleException("Missing colony/EMI runtime entry $path")).use { it.readBytes() }.toString(Charsets.ISO_8859_1)
             val root = "com/bettercontent/bettercompatfixes/"
-            val activity = bytes(root + "mixin/complicatedbees/ColonyActivityMixin.class")
-            check(activity.contains("m_5995_") && activity.contains("m_58483_")
-                && activity.contains("handleUpdateTag") && activity.contains("onDataPacket")
-                && activity.contains("tickServer")) {
-                "Cosmetic activity must retain production native BE update override mappings"
-            }
-            fun node(path: String): ClassNode = ClassNode().also {
-                org.objectweb.asm.ClassReader(zip.getInputStream(zip.getEntry(path)
-                    ?: throw GradleException("Missing colony runtime helper $path")).use { input -> input.readBytes() })
-                    .accept(it, org.objectweb.asm.ClassReader.SKIP_DEBUG or org.objectweb.asm.ClassReader.SKIP_FRAMES)
-            }
-            checkLegacyAppearance(node(root + "mixin/complicatedbees/ColonyActivityMixin.class"),
-                node(root + "compat/bees/ColonyAppearance.class"))
+            // The positive ABI, mapping and texture checks moved with their owner.
+            check(zip.entries().asSequence().none { it.name.startsWith(root + "compat/bees/") ||
+                it.name.startsWith(root + "client/bees/") || it.name.contains("/colony_bee") ||
+                it.name.endsWith("/ColonyActivityMixin.class") || it.name.endsWith("/DecodedChromosomeColorMixin.class") ||
+                it.name.endsWith("/QueenColorInvalidationMixin.class") }) { "Duplicate Better Bee Swarms implementation" }
             val screen = bytes(root + "mixin/emi/RecipeScreenMixin.class")
             check(screen.contains("m_7856_") && screen.contains("canCraft") && screen.contains("bakePages").not()
                 && screen.contains("Ljava/util/stream/Stream;sorted") && screen.contains("<init>")) {
@@ -1479,10 +1473,6 @@ val verifyRuntimeColonyEmi by tasks.registering {
             }
             val api = bytes(root + "mixin/emi/EmiApiMixin.class")
             check(api.contains("displayRecipes") && api.contains("setPages") && api.contains("focusCategory") && api.contains("focusRecipe"))
-            val swarm = bytes(root + "client/bees/ColonySwarms.class")
-            check(swarm.contains("FairColonyScan") && swarm.contains("ParticleStatus") && swarm.contains("MINIMAL"))
-            bytes("assets/better_compat_fixes/particles/colony_bee.json")
-            check(zip.getEntry("assets/better_compat_fixes/textures/particle/colony_bee.png") != null)
             check(zip.entries().asSequence().none { it.name.contains("ColonyActivityGameTests") })
         }
     }

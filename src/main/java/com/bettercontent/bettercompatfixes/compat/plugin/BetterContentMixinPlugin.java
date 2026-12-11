@@ -147,15 +147,6 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             }
             return true;
         }
-        if (mixinClassName.endsWith("complicatedbees.ColonyActivityMixin")
-                || mixinClassName.endsWith("complicatedbees.DecodedChromosomeColorMixin")
-                || mixinClassName.endsWith("complicatedbees.QueenColorInvalidationMixin")) {
-            if (!hasMods(mods, "complicated_bees")) return false;
-            if (!hasVersion(mods, "complicated_bees", "1.20.1-3.4.6")) {
-                throw new IllegalStateException("Cosmetic colony activity requires pinned Complicated Bees 1.20.1-3.4.6; revalidate native APIs");
-            }
-            return true;
-        }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.tconstruct.ArmoredSlimeCausalMixin")) {
             return hasMods(mods, "tconstruct");
         }
@@ -316,6 +307,9 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
         }
                 if (mixinClassName.startsWith(KUBEJS_MIXIN_PREFIX)) {
             return hasVersion(mods, "kubejs", "2001.6.5-build.16");
+        }
+        if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.dynamictrees.BeeNestGenFeatureMixin")) {
+            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.10") && hasVersion(mods, "complicated_bees", "1.20.1-3.4.6");
         }
         if (DYNAMIC_TREES_POISSON_MIXIN.equals(mixinClassName)
                 || mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.dynamictrees.JoCodeRootySoilAdmissionMixin")) {

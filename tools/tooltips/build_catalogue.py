@@ -175,7 +175,8 @@ skills = {
 }
 for key, text in skills.items(): actions['skill:epicfight:'+key] = [describe('epicfight:'+key, text)]
 
-output = ROOT/'src/main/resources/assets/better_compat_fixes/tooltips/effects.json'
+# Historical regression fixture only. The runtime obtains rows from the owning providers.
+output = ROOT/'src/test/resources/assets/better_compat_fixes/tooltips/effects.json'
 output.parent.mkdir(parents=True, exist_ok=True)
 output.write_text(json.dumps({'schema': 1, 'modifiers': dict(sorted(descriptors.items())), 'actions': actions,
     'moduleTypes': {key: sorted(m.get('type', '') for m in value) for key, value in sorted(modules.items())}}, indent=2)+'\n')

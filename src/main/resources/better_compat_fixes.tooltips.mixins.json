@@ -7,12 +7,7 @@
   "refmap": "better_compat_fixes.tooltips.refmap.json",
   "client": [
     "ItemStackTooltipMixin",
-    "CapabilityItemTooltipAccessor",
-    "WeaponTooltipAccessor",
-    "TinkerWeaponTooltipAccessor",
-    "EpicFightTooltipMixin",
-    "QuarkTooltipMixin",
-    "SatakoTooltipMixin"
+    "NativeToolRowsMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

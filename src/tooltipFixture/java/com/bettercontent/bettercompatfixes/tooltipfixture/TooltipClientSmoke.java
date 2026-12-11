@@ -1,7 +1,6 @@
 package com.bettercontent.bettercompatfixes.tooltipfixture;
 
 import com.bettercontent.bettercompatfixes.client.tooltip.ToolTooltipOwner;
-import com.bettercontent.bettercompatfixes.client.tooltip.ToolTooltipCatalogue;
 import com.google.gson.GsonBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,6 +79,7 @@ public final class TooltipClientSmoke {
                 broken.setHoverName(Component.literal("Named broken sword"));
                 fixtures.add(broken);
                 var upgraded = ToolStack.copyFrom(fixtures.get(0));
+                upgraded.addModifier(new ModifierId("tconstruct", "stonebound"), 1);
                 upgraded.addModifier(new ModifierId("tconstruct", "necrotic"), 2);
                 upgraded.addModifier(new ModifierId("tconstruct", "jagged"), 1);
                 fixtures.add(upgraded.createStack());
@@ -108,6 +108,15 @@ public final class TooltipClientSmoke {
                 }
             }
         }
+        private static void assertNativeDescriptions(ItemStack stack, List<Component> rows) {
+            var tool = ToolStack.copyFrom(stack);
+            for (var entry : tool.getModifierList()) {
+                if (!entry.getModifier().shouldDisplay(false)) continue;
+                String description = entry.getModifier().getDescription(tool, entry).getString();
+                if (rows.stream().noneMatch(row -> row.getString().contains(description)))
+                    throw new IllegalStateException("Missing native tooltip for " + entry.getId());
+            }
+        }
         @Override public boolean isPauseScreen() { return false; }
         @Override public void tick() {
             if (fixtures.isEmpty()) throw new IllegalStateException("No assembled native fixtures");
@@ -122,20 +131,18 @@ public final class TooltipClientSmoke {
                 var before = stack.save(new net.minecraft.nbt.CompoundTag());
                 var normal = stack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL);
                 var advanced = stack.getTooltipLines(minecraft.player, TooltipFlag.ADVANCED);
-                if (!normal.equals(advanced)) throw new IllegalStateException("F3+H changed owned tooltip");
+                assertNativeDescriptions(stack, normal);
+                assertNativeDescriptions(stack, advanced);
                 if (normal.size() <= 2) throw new IllegalStateException("Loaded fixture returned unavailable fallback");
-                if (!normal.equals(stack.getTooltipLines(null, TooltipFlag.NORMAL))) throw new IllegalStateException("Player presence changed tooltip");
+                assertNativeDescriptions(stack, stack.getTooltipLines(null, TooltipFlag.NORMAL));
                 float health = minecraft.player.getHealth();
                 minecraft.player.setHealth(1);
                 minecraft.player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 100, 4));
-                if (!normal.equals(stack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL))) throw new IllegalStateException("Live health/buff changed baseline");
+                assertNativeDescriptions(stack, stack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL));
                 minecraft.player.setHealth(health);
                 minecraft.player.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST);
                 var indexed = java.util.concurrent.CompletableFuture.supplyAsync(() -> stack.getTooltipLines(null, TooltipFlag.ADVANCED)).join();
-                if (!normal.equals(indexed)) throw new IllegalStateException("Off-thread indexing changed tooltip");
-                if (BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().equals("battlesign")
-                        && normal.stream().anyMatch(c -> c.getString().toLowerCase(java.util.Locale.ROOT).contains("mining")))
-                    throw new IllegalStateException("Combat-only item leaked mining content");
+                assertNativeDescriptions(stack, indexed);
                 if (!before.equals(stack.save(new net.minecraft.nbt.CompoundTag()))) throw new IllegalStateException("Hover changed NBT");
                 if (!ToolTooltipOwner.owns(stack)) throw new IllegalStateException("Ownership boundary missing");
                 var row = new LinkedHashMap<String, Object>();
@@ -143,11 +150,8 @@ public final class TooltipClientSmoke {
                 row.put("gui_scale", minecraft.options.guiScale().get());
                 row.put("rows", normal.stream().map(Component::getString).toList());
                 row.put("rendered_lines_at_300", normal.stream().mapToInt(c -> font.split(c, Math.min(300, width - 24)).size()).sum());
-                row.put("nbt_unchanged", true); row.put("f3h_identical", true);
-                row.put("null_player_identical", true); row.put("live_health_strength_ignored", true); row.put("off_thread_identical", true);
-                var tool = ToolStack.copyFrom(stack);
-                row.put("unclassified_modifiers", tool.getModifierList().stream().map(m -> m.getId().toString())
-                        .filter(id -> !ToolTooltipCatalogue.current().modifiers().containsKey(id)).toList());
+                row.put("nbt_unchanged", true);
+                row.put("native_descriptions_checked", true);
                 report.add(row);
                 Screenshot.grab(minecraft.gameDirectory, "tooltip-smoke-" + index + ".png", minecraft.getMainRenderTarget(), message -> {});
             }
@@ -156,9 +160,7 @@ public final class TooltipClientSmoke {
                 if (++index >= fixtures.size() * 2) {
                     try {
                         Files.writeString(Path.of(minecraft.gameDirectory.toString(), "tooltip-smoke.json"),
-                                new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("scope", "Native generic-hover smoke only; inventory, EMI screens, physical keys and benches NOT VERIFIED", "fixtures", report,
-                                        "loaded_registry_unclassified", slimeknights.tconstruct.library.modifiers.ModifierManager.INSTANCE.getAllLocations()
-                                                .map(Object::toString).filter(id -> !ToolTooltipCatalogue.current().modifiers().containsKey(id)).sorted().toList())));
+                                new GsonBuilder().setPrettyPrinting().create().toJson(Map.of("scope", "Native generic-hover smoke only; inventory, EMI screens, physical keys and benches NOT VERIFIED", "fixtures", report)));
                     } catch (java.io.IOException e) { throw new IllegalStateException(e); }
                     minecraft.stop();
                 }

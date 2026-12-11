@@ -16,13 +16,7 @@ public final class ToolTooltipMixinPlugin implements IMixinConfigPlugin {
                 && (version == null || version.equals(mod.getVersion().toString())));
     }
     @Override public boolean shouldApplyMixin(String target, String mixin) {
-        if (!supported("tconstruct", "3.11.2.166")) return false;
-        if (mixin.endsWith("SatakoTooltipMixin")) return supported("satako", "7.0.33-1.20.1");
-        if (mixin.endsWith("QuarkTooltipMixin")) return supported("quark", "4.0-462") && supported("zeta", null);
-        if (mixin.endsWith("TinkerWeaponTooltipAccessor")) return supported("epicfight", "20.14.17") && supported("epicfighttinkercompat", "20.2.8");
-        if (mixin.endsWith("EpicFightTooltipMixin") || mixin.endsWith("CapabilityItemTooltipAccessor") || mixin.endsWith("WeaponTooltipAccessor"))
-            return supported("epicfight", "20.14.17");
-        return true;
+        return supported("tconstruct", "3.11.2.166");
     }
     @Override public void onLoad(String packageName) {}
     @Override public String getRefMapperConfig() { return null; }
