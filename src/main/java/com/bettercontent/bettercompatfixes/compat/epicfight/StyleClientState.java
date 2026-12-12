@@ -1,6 +1,5 @@
 package com.bettercontent.bettercompatfixes.compat.epicfight;
 
-import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
@@ -10,7 +9,7 @@ import com.bettercontent.bettercompatfixes.BetterContentFixes;
 
 @Mod.EventBusSubscriber(modid = BetterContentFixes.MOD_ID, value = Dist.CLIENT)
 public final class StyleClientState {
-    private static StyleNetwork.Snapshot snapshot = new StyleNetwork.Snapshot(List.of(), "");
+    private static StyleNetwork.Snapshot snapshot = StyleNetwork.Snapshot.empty();
     private StyleClientState() {}
 
     public static StyleNetwork.Snapshot snapshot() { return snapshot; }
@@ -22,6 +21,6 @@ public final class StyleClientState {
 
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
-        snapshot = new StyleNetwork.Snapshot(List.of(), "");
+        snapshot = StyleNetwork.Snapshot.empty();
     }
 }

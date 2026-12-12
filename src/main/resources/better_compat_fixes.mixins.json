@@ -143,6 +143,8 @@
     "oculus.DHCompatInternalMixin",
     "epicfight.EpicFightControlifyEntrypointMixin",
     "epicfight.BattleModeGuiMixin",
+    "epicfight.PreviewColliderAccess",
+    "epicfight.PreviewMultiAccess",
     "epicfight.EpicFightKeyMappingsMixin",
     "epicfight.FirstPersonRendererMixin",
     "epicfight.EpicParCoolLedgeCameraMixin",

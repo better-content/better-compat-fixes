@@ -1,6 +1,5 @@
 package com.bettercontent.bettercompatfixes.tooltipfixture;
 
-import com.bettercontent.bettercompatfixes.client.tooltip.ToolTooltipOwner;
 import com.google.gson.GsonBuilder;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -108,12 +107,12 @@ public final class TooltipClientSmoke {
                 }
             }
         }
-        private static void assertNativeDescriptions(ItemStack stack, List<Component> rows) {
+        private static void assertNativeModifierNames(ItemStack stack, List<Component> rows) {
             var tool = ToolStack.copyFrom(stack);
             for (var entry : tool.getModifierList()) {
                 if (!entry.getModifier().shouldDisplay(false)) continue;
-                String description = entry.getModifier().getDescription(tool, entry).getString();
-                if (rows.stream().noneMatch(row -> row.getString().contains(description)))
+                String name = entry.getModifier().getDisplayName(tool, entry, Minecraft.getInstance().level.registryAccess()).getString();
+                if (rows.stream().noneMatch(row -> row.getString().contains(name)))
                     throw new IllegalStateException("Missing native tooltip for " + entry.getId());
             }
         }
@@ -131,27 +130,26 @@ public final class TooltipClientSmoke {
                 var before = stack.save(new net.minecraft.nbt.CompoundTag());
                 var normal = stack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL);
                 var advanced = stack.getTooltipLines(minecraft.player, TooltipFlag.ADVANCED);
-                assertNativeDescriptions(stack, normal);
-                assertNativeDescriptions(stack, advanced);
+                assertNativeModifierNames(stack, normal);
+                assertNativeModifierNames(stack, advanced);
                 if (normal.size() <= 2) throw new IllegalStateException("Loaded fixture returned unavailable fallback");
-                assertNativeDescriptions(stack, stack.getTooltipLines(null, TooltipFlag.NORMAL));
+                assertNativeModifierNames(stack, stack.getTooltipLines(null, TooltipFlag.NORMAL));
                 float health = minecraft.player.getHealth();
                 minecraft.player.setHealth(1);
                 minecraft.player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 100, 4));
-                assertNativeDescriptions(stack, stack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL));
+                assertNativeModifierNames(stack, stack.getTooltipLines(minecraft.player, TooltipFlag.NORMAL));
                 minecraft.player.setHealth(health);
                 minecraft.player.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_BOOST);
                 var indexed = java.util.concurrent.CompletableFuture.supplyAsync(() -> stack.getTooltipLines(null, TooltipFlag.ADVANCED)).join();
-                assertNativeDescriptions(stack, indexed);
+                assertNativeModifierNames(stack, indexed);
                 if (!before.equals(stack.save(new net.minecraft.nbt.CompoundTag()))) throw new IllegalStateException("Hover changed NBT");
-                if (!ToolTooltipOwner.owns(stack)) throw new IllegalStateException("Ownership boundary missing");
                 var row = new LinkedHashMap<String, Object>();
                 row.put("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
                 row.put("gui_scale", minecraft.options.guiScale().get());
                 row.put("rows", normal.stream().map(Component::getString).toList());
                 row.put("rendered_lines_at_300", normal.stream().mapToInt(c -> font.split(c, Math.min(300, width - 24)).size()).sum());
                 row.put("nbt_unchanged", true);
-                row.put("native_descriptions_checked", true);
+                row.put("native_modifier_names_checked", true);
                 report.add(row);
                 Screenshot.grab(minecraft.gameDirectory, "tooltip-smoke-" + index + ".png", minecraft.getMainRenderTarget(), message -> {});
             }

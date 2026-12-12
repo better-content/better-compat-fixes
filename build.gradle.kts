@@ -116,19 +116,6 @@ tasks.named<JavaCompile>(chunkIoMixins.compileJavaTaskName) {
     doLast { check(refmap.get().asFile.isFile) { "Chunk I/O AP did not produce its refmap" } }
 }
 
-// Ordinary item-hover boundary has its own vanilla AP/refmap; optional targets remain remap=false.
-val tooltipPaths = listOf("com/bettercontent/bettercompatfixes/mixin/tooltip/ItemStackTooltipMixin.java")
-val tooltipMixins by sourceSets.creating {
-    java.setSrcDirs(listOf("src/main/java"))
-    java.setIncludes(tooltipPaths)
-    compileClasspath += sourceSets.main.get().output.classesDirs + sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
-}
-sourceSets.main { java.exclude(tooltipPaths) }
-tasks.named<JavaCompile>(tooltipMixins.compileJavaTaskName) {
-    options.isIncremental = false
-    outputs.file(layout.buildDirectory.file("tmp/compileTooltipMixinsJava/compileTooltipMixinsJava-refmap.json"))
-}
 
 // Mirror the pack's authored disabled optional fillet recipe only in source GameTests.
 // This source set is never included in the production JAR.
@@ -204,7 +191,6 @@ minecraft {
                     source(caravanMixins)
                     source(urnMixins)
                     source(chunkIoMixins)
-                    source(tooltipMixins)
                 }
             }
         }
@@ -329,8 +315,6 @@ dependencies {
     add(urnMixins.annotationProcessorConfigurationName, "org.spongepowered:mixin:0.8.5:processor")
     add(chunkIoMixins.annotationProcessorConfigurationName, "org.spongepowered:mixin:0.8.5:processor")
     add(chunkIoMixins.annotationProcessorConfigurationName, "io.github.llamalad7:mixinextras-common:$mixinExtrasVersion")
-    add(tooltipMixins.annotationProcessorConfigurationName, "org.spongepowered:mixin:0.8.5:processor")
-    add(tooltipMixins.annotationProcessorConfigurationName, "io.github.llamalad7:mixinextras-common:$mixinExtrasVersion")
     add(urnNativePins.name, "curse.maven:supplementaries-412082:7884611")
     add(urnMappedOracle.name, fg.deobf("curse.maven:supplementaries-412082:7884611"))
     compileOnly(fg.deobf("curse.maven:supplementaries-412082:7884611"))
@@ -515,28 +499,26 @@ tasks.named<Jar>("jar") {
     from(caravanMixins.output)
     from(urnMixins.output)
     from(chunkIoMixins.output)
-    from(tooltipMixins.output)
     manifest.attributes("FMLAT" to "accesstransformer.cfg")
-    manifest.attributes("MixinConfigs" to "better_compat_fixes.mixins.json,better_compat_fixes.chopping.mixins.json,better_compat_fixes.caravan.mixins.json,better_compat_fixes.oc2r.mixins.json,better_compat_fixes.urn.mixins.json,better_compat_fixes.registrate.mixins.json,better_compat_fixes.chunk_io.mixins.json,better_compat_fixes.startup_abi.mixins.json,better_compat_fixes.moonlight_platform.mixins.json,better_compat_fixes.deepvoid_metadata.mixins.json,better_compat_fixes.bumblezone_config.mixins.json,better_compat_fixes.vibration_interface.mixins.json,better_compat_fixes.tcon_combat_first.mixins.json,better_compat_fixes.tooltips.mixins.json,better_compat_fixes.optional_tinker_skins.mixins.json")
-    filesMatching(listOf("better_compat_fixes.chopping.refmap.json", "better_compat_fixes.caravan.refmap.json", "better_compat_fixes.urn.refmap.json", "better_compat_fixes.chunk_io.refmap.json", "better_compat_fixes.tooltips.refmap.json")) {
+    manifest.attributes("MixinConfigs" to "better_compat_fixes.mixins.json,better_compat_fixes.chopping.mixins.json,better_compat_fixes.caravan.mixins.json,better_compat_fixes.oc2r.mixins.json,better_compat_fixes.urn.mixins.json,better_compat_fixes.registrate.mixins.json,better_compat_fixes.chunk_io.mixins.json,better_compat_fixes.startup_abi.mixins.json,better_compat_fixes.moonlight_platform.mixins.json,better_compat_fixes.deepvoid_metadata.mixins.json,better_compat_fixes.bumblezone_config.mixins.json,better_compat_fixes.vibration_interface.mixins.json,better_compat_fixes.tcon_combat_first.mixins.json,better_compat_fixes.optional_tinker_skins.mixins.json")
+    filesMatching(listOf("better_compat_fixes.chopping.refmap.json", "better_compat_fixes.caravan.refmap.json", "better_compat_fixes.urn.refmap.json", "better_compat_fixes.chunk_io.refmap.json")) {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
     finalizedBy("reobfJar")
 }
 
-// JarJar does not inherit the five separately compiled annotation-processed Mixin
+// JarJar does not inherit the separately compiled annotation-processed Mixin
 // source sets from jar. Include them before reobfuscation, otherwise the staged
-// runtime archive loses chopping, urn, caravan, chunk-I/O and tooltip hooks.
+// runtime archive loses chopping, urn, caravan and chunk-I/O hooks.
 tasks.named<Jar>("jarJar") {
     from(choppingMixins.output)
     from(caravanMixins.output)
     from(urnMixins.output)
     from(chunkIoMixins.output)
-    from(tooltipMixins.output)
 }
 
 tasks.withType<Jar>().matching { it.name == "sourcesJar" }.configureEach {
-    from(choppingMixins.allSource, caravanMixins.allSource, urnMixins.allSource, chunkIoMixins.allSource, tooltipMixins.allSource)
+    from(choppingMixins.allSource, caravanMixins.allSource, urnMixins.allSource, chunkIoMixins.allSource)
 }
 
 val stageRuntimeJar by tasks.registering(Copy::class) {
@@ -675,8 +657,6 @@ mixin {
     add(caravanMixins, "better_compat_fixes.caravan.refmap.json")
     add(urnMixins, "better_compat_fixes.urn.refmap.json")
     add(chunkIoMixins, "better_compat_fixes.chunk_io.refmap.json")
-    add(tooltipMixins, "better_compat_fixes.tooltips.refmap.json")
-    config("better_compat_fixes.tooltips.mixins.json")
     config("better_compat_fixes.deepvoid_metadata.mixins.json")
     config("better_compat_fixes.bumblezone_config.mixins.json")
     config("better_compat_fixes.vibration_interface.mixins.json")
@@ -725,20 +705,9 @@ val syncChunkIoRefmap by tasks.registering(Copy::class) {
     into(layout.buildDirectory.dir("resources/main"))
     doLast { check(layout.buildDirectory.file("resources/main/better_compat_fixes.chunk_io.refmap.json").get().asFile.isFile) }
 }
-val syncTooltipRefmap by tasks.registering(Copy::class) {
-    dependsOn(tasks.named(tooltipMixins.compileJavaTaskName), tasks.named("processResources"))
-    from(layout.buildDirectory.file("tmp/compileTooltipMixinsJava/compileTooltipMixinsJava-refmap.json"))
-    rename { "better_compat_fixes.tooltips.refmap.json" }
-    into(layout.buildDirectory.dir("resources/main"))
-    doLast { check(layout.buildDirectory.file("resources/main/better_compat_fixes.tooltips.refmap.json").get().asFile.isFile) }
-}
-tasks.withType<Jar>().configureEach { dependsOn(syncTooltipRefmap) }
-tasks.withType<Test>().configureEach { dependsOn(syncTooltipRefmap) }
-tasks.matching { it.name == "addMixinsToJar" || it.name == "addMixinsToSourcesJar" || it.name.startsWith("prepareRun") }
-    .configureEach { dependsOn(syncTooltipRefmap) }
 tasks.withType<JavaCompile>().configureEach {
-    if (name != "compileJava" && name != choppingMixins.compileJavaTaskName && name != caravanMixins.compileJavaTaskName && name != urnMixins.compileJavaTaskName && name != chunkIoMixins.compileJavaTaskName && name != tooltipMixins.compileJavaTaskName) {
-        dependsOn(syncChoppingRefmap, syncCaravanRefmap, syncUrnRefmap, syncChunkIoRefmap, syncTooltipRefmap)
+    if (name != "compileJava" && name != choppingMixins.compileJavaTaskName && name != caravanMixins.compileJavaTaskName && name != urnMixins.compileJavaTaskName && name != chunkIoMixins.compileJavaTaskName) {
+        dependsOn(syncChoppingRefmap, syncCaravanRefmap, syncUrnRefmap, syncChunkIoRefmap)
     }
 }
 tasks.named("jar") { dependsOn(syncCaravanRefmap, syncUrnRefmap, syncChunkIoRefmap) }

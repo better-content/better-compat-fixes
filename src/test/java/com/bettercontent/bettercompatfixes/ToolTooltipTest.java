@@ -62,13 +62,11 @@ public class ToolTooltipTest {
             assertNull(jar.getEntry("assets/better_compat_fixes/tooltips/effects.json"));
             assertTrue(jar.stream().noneMatch(entry -> entry.getName().endsWith("/ToolTooltipSummaryProvider.class")
                     || entry.getName().endsWith("/ToolTooltipCatalogue.class")));
-            var config = jar.getJarEntry("better_compat_fixes.tooltips.mixins.json");
-            try (var stream = jar.getInputStream(config)) {
-                var mixins = JsonParser.parseString(new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8))
-                        .getAsJsonObject().getAsJsonArray("client");
-                assertEquals(List.of("ItemStackTooltipMixin", "NativeToolRowsMixin"),
-                        mixins.asList().stream().map(com.google.gson.JsonElement::getAsString).toList());
-            }
+            assertNull(jar.getEntry("better_compat_fixes.tooltips.mixins.json"));
+            assertTrue(jar.stream().noneMatch(entry -> entry.getName().matches(
+                    "com/bettercontent/bettercompatfixes/(client|mixin)/tooltip/.*\\.class")));
+            assertFalse(jar.getManifest().getMainAttributes().getValue("MixinConfigs")
+                    .contains("better_compat_fixes.tooltips.mixins.json"));
         }
     }
 
@@ -90,23 +88,14 @@ public class ToolTooltipTest {
     }
 
     @Test void hoverBoundaryIsDetachedOptionalAndBelowEmiAndLeavesBenchApisAlone() throws Exception {
-        String boundary = Files.readString(JAVA.resolve("mixin/tooltip/ItemStackTooltipMixin.java"));
-        assertTrue(boundary.contains("priority = 100"));
-        assertTrue(boundary.contains("@WrapMethod(method = \"getTooltipLines\")"));
-        assertTrue(boundary.contains("original.call(player, flag)"));
-        String owner = Files.readString(JAVA.resolve("client/tooltip/ToolTooltipOwner.java"));
+        String owner = Files.readString(LEGACY.resolve("client/tooltip/ToolTooltipOwner.java"));
         assertTrue(owner.contains("original.copy()"));
         String provider = Files.readString(LEGACY.resolve("client/tooltip/ToolTooltipSummaryProvider.java"));
         assertTrue(provider.contains("ToolStack.copyFrom(detached)"));
         assertTrue(provider.contains("ToolCapabilities.hasMiningDefinition(item.getToolDefinition())"));
         assertTrue(provider.contains("ToolStack.isInitialized(detached)"));
-        try (var files = Files.walk(JAVA.resolve("client/tooltip"))) {
-            for (var path : files.filter(Files::isRegularFile).toList()) {
-                String text = Files.readString(path);
-                for (String forbidden : List.of("getStatInformation(", "TooltipUtil", "FakePlayer", "getInnateSkill(", "Screen.hasShiftDown(", "Screen.hasAltDown(", "getStyle(null)", "Minecraft.getInstance().player", "ensureHasData(", "getDescriptionList("))
-                    assertFalse(text.contains(forbidden), path + " contains " + forbidden);
-            }
-        }
+        for (String forbidden : List.of("getStatInformation(", "TooltipUtil", "FakePlayer", "getInnateSkill(", "Screen.hasShiftDown(", "Screen.hasAltDown(", "getStyle(null)", "Minecraft.getInstance().player", "ensureHasData(", "getDescriptionList("))
+            assertFalse(owner.contains(forbidden), forbidden);
         String helper = Files.readString(JAVA.resolve("compat/tconstruct/ToolCapabilities.java"));
         assertTrue(helper.contains("hasHook(ToolHooks.IS_EFFECTIVE)"));
         assertFalse(helper.contains("isBroken"));

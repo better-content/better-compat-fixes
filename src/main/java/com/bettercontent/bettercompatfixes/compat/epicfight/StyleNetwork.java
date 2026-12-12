@@ -14,13 +14,16 @@ import yesman.epicfight.world.capabilities.EpicFightCapabilities;
 import yesman.epicfight.world.capabilities.entitypatch.player.ServerPlayerPatch;
 
 public final class StyleNetwork {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
+    private static final int MAX_PREVIEW_MOTIONS = 4096;
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(BetterContentFixes.MOD_ID, "fighting_styles"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 
     public record Row(String id, String name, List<ResourceLocation> sources, boolean learned) {}
-    public record Snapshot(List<Row> rows, String selected) {}
+    public record Snapshot(List<Row> rows, String selected, List<ResourceLocation> motions) {
+        static Snapshot empty() { return new Snapshot(List.of(), "", List.of()); }
+    }
     public record Action(String selected) {}
 
     private StyleNetwork() {}
@@ -59,8 +62,10 @@ public final class StyleNetwork {
             rows.add(new Row(entry.id(), entry.name(), List.copyOf(entry.sources()),
                     learned.contains(entry.id())));
         }
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new Snapshot(List.copyOf(rows), StyleState.selected(player, patch)));
+        String selected = StyleState.selected(player, patch);
+        var entry = selected.isEmpty() ? null : StyleCatalogue.get(patch, selected);
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Snapshot(List.copyOf(rows), selected,
+                entry == null || entry.animations().size() > MAX_PREVIEW_MOTIONS ? List.of() : entry.animations()));
     }
 
     private static void encodeSnapshot(Snapshot snapshot, FriendlyByteBuf buffer) {
@@ -73,6 +78,7 @@ public final class StyleNetwork {
             buffer.writeBoolean(row.learned());
         }
         buffer.writeUtf(snapshot.selected(), 64);
+        buffer.writeCollection(snapshot.motions(), FriendlyByteBuf::writeResourceLocation);
     }
 
     private static Snapshot decodeSnapshot(FriendlyByteBuf buffer) {
@@ -88,6 +94,11 @@ public final class StyleNetwork {
             for (int j = 0; j < sourceCount; j++) sources.add(buffer.readResourceLocation());
             rows.add(new Row(id, name, List.copyOf(sources), buffer.readBoolean()));
         }
-        return new Snapshot(List.copyOf(rows), buffer.readUtf(64));
+        String selected = buffer.readUtf(64);
+        int count = buffer.readVarInt();
+        if (count < 0 || count > MAX_PREVIEW_MOTIONS) throw new IllegalArgumentException("Invalid selected moveset size");
+        var motions = new ArrayList<ResourceLocation>(count);
+        for (int i = 0; i < count; i++) motions.add(buffer.readResourceLocation());
+        return new Snapshot(List.copyOf(rows), selected, List.copyOf(motions));
     }
 }
