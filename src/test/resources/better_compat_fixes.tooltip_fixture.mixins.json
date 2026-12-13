@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.bettercontent.bettercompatfixes.mixin.tooltip",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "CapabilityItemTooltipAccessor",
+    "EpicFightTooltipMixin",
+    "QuarkTooltipMixin",
+    "SatakoTooltipMixin",
+    "TinkerWeaponTooltipAccessor",
+    "WeaponTooltipAccessor"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}
