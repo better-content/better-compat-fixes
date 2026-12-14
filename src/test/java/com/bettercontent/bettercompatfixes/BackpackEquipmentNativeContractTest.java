@@ -71,11 +71,11 @@ class BackpackEquipmentNativeContractTest {
         }
     }
     @Test void pinnedBackpackInheritsForgeCanEquipWithoutReplacingNativeUseOrEquipmentIdentity() throws Exception {
-        try (var zip = pinned("7916619", "e971c86081ff00e5ade62d5b9aeb15d0905a8ded")) {
-            assertEquals("1.20.1-3.24.35.1675", new java.util.jar.Manifest(zip.getInputStream(zip.getEntry("META-INF/MANIFEST.MF")))
+        try (var zip = pinned("10219307", "70ec713232d99a9dffccc6a5c827d22facbb3774")) {
+            assertEquals("1.20.1-3.26.27.2293", new java.util.jar.Manifest(zip.getInputStream(zip.getEntry("META-INF/MANIFEST.MF")))
                     .getMainAttributes().getValue("Implementation-Version"));
             String metadata = new String(zip.getInputStream(zip.getEntry("META-INF/mods.toml")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-            assertTrue(metadata.contains("version=\"3.24.35.1675\""), "FML metadata version differs from archive Implementation-Version");
+            assertTrue(metadata.contains("version=\"3.26.27.2293\""), "FML metadata version differs from archive Implementation-Version");
             var bag = type(zip, "net/p3pp3rf1y/sophisticatedbackpacks/backpack/BackpackItem");
             assertFalse(bag.methods.stream().anyMatch(m -> m.name.equals("canEquip")), "Hook relies on inherited Forge default");
             var equipment = method(bag, "getEquipmentSlot", "(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/EquipmentSlot;");
@@ -113,7 +113,7 @@ class BackpackEquipmentNativeContractTest {
     @Test void hooksAreOptionalVersionPinnedFinalScopedAndNeverInterceptRemovalOrCommands() throws Exception {
         String plugin = Files.readString(Path.of(ROOT + "compat/plugin/BetterContentMixinPlugin.java"));
         assertTrue(plugin.contains("hasVersion(mods, \"curios\", \"5.14.1+1.20.1\")"));
-        assertTrue(plugin.contains("hasVersion(mods, \"sophisticatedbackpacks\", \"3.24.35.1675\")"));
+        assertTrue(plugin.contains("hasVersion(mods, \"sophisticatedbackpacks\", \"3.26.27.2293\")"));
         String api = Files.readString(Path.of(ROOT + "mixin/backpackequipment/CuriosApiMixin.java"));
         assertTrue(api.contains("@WrapMethod"));
         assertTrue(api.indexOf("original.call(context, stack)") < api.indexOf("BackpackEquipmentPolicy.applies(context, stack)"));

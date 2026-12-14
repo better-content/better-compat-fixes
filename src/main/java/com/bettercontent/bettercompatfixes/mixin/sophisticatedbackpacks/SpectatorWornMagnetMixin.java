@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Sophisticated Core 1.3.21.1676: the magnet directly inserts nearby item entities into storage. */
+/** Sophisticated Core 1.5.47.2523: the magnet directly inserts nearby item entities into storage. */
 @Pseudo
 @Mixin(targets = "net.p3pp3rf1y.sophisticatedcore.upgrades.magnet.MagnetUpgradeWrapper", remap = false)
 public abstract class SpectatorWornMagnetMixin {

@@ -36,21 +36,18 @@ class StarcatcherNativeFixtureTest {
         }
     }
 
-    @Test void pinnedNativeDefectIsReplacedOnlyByExactAuthoredDisabledRecipeInSourceFixture() throws Exception {
+    @Test void pinnedNativeProviderNoLongerRequiresOptionalFilletOverride() throws Exception {
         var nativeJar = Path.of(System.getProperty("bc.starcatcher.native"));
-        assertEquals("caac4b98df2e0d1512b07e08546862e36fd68245b746093e6fbae135b50011d1", sha256(Files.readAllBytes(nativeJar)));
+        assertEquals("e54be1612bf8d3d8da266c4d040045601e67836ad73fd69eae102e3469fe40b8", sha256(Files.readAllBytes(nativeJar)));
+        String recipe = "data/starcatcher/recipes/aquaculture_fillet.json";
         try (var zip = new ZipFile(nativeJar.toFile())) {
-            var recipe = JsonParser.parseString(new String(zip.getInputStream(
-                    zip.getEntry("data/starcatcher/recipes/aquaculture_fillet.json")).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
-            assertTrue(recipe.has("forge:conditions"), "Pinned native defect must remain explicitly identified");
-            assertFalse(recipe.has("conditions"), "Forge only recognizes the unprefixed conditions key");
-            assertEquals("aquaculture:fish_fillet_raw", recipe.getAsJsonObject("result").get("item").getAsString());
+            assertNull(zip.getEntry(recipe));
+            assertNotNull(zip.getEntry("data/starcatcher/tags/items/baits.json"));
+            assertNotNull(zip.getEntry("com/wdiscute/starcatcher/blocks/tacklebox/TackleBoxMenu.class"));
         }
-        var authored = Files.readAllBytes(Path.of("../../better-content-modpack/kubejs/data/starcatcher/recipes/aquaculture_fillet.json"));
-        assertEquals("ac7bd6b6a6625a7f036590d6109c972b94e528886556b1b750718344a791c0d3", sha256(authored),
-                "Do not silently resurrect the pack's deliberately disabled fillet recipe");
-        assertArrayEquals(authored, Files.readAllBytes(Path.of("build/resources/nativeFixture/data/starcatcher/recipes/aquaculture_fillet.json")));
-        assertFalse(Files.exists(Path.of("build/resources/main/data/starcatcher/recipes/aquaculture_fillet.json")),
-                "Fixture resources must not enter the production source set");
+        for (String root : new String[]{"../../better-content-modpack/kubejs", "build/resources/nativeFixture", "build/resources/main"}) {
+            assertFalse(Files.exists(Path.of(root, recipe)), root);
+            assertFalse(Files.exists(Path.of(root, "data/starcatcher/tags/items/baits.json")), root);
+        }
     }
 }

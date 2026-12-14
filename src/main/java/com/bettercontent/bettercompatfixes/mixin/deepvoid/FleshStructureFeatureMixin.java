@@ -3,7 +3,7 @@ package com.bettercontent.bettercompatfixes.mixin.deepvoid;
 import com.bettercontent.bettercompatfixes.compat.deepvoid.FleshTemplatePlacement;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.mcreator.thedeepvoid.world.features.configurations.StructureFeatureConfiguration;
+import net.sombrius.thedeepvoid.world.features.configurations.StructureFeatureConfiguration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Group;
 
 /** Exactly one original template call in either actual pinned mapping graph. */
-@Mixin(targets = "net.mcreator.thedeepvoid.world.features.StructureFeature", remap = false)
+@Mixin(targets = "net.sombrius.thedeepvoid.world.features.StructureFeature", remap = false)
 public abstract class FleshStructureFeatureMixin {
     @Group(name = "fleshTemplate", min = 1, max = 1)
     @WrapOperation(method = {"place(Lnet/minecraft/world/level/levelgen/feature/FeaturePlaceContext;)Z",

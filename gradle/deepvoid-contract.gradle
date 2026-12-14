@@ -5,8 +5,8 @@ def rawVoid = configurations.create('deepVoidRawAbi') {
 def mappedVoid = configurations.create('deepVoidMappedAbi') {
     canBeResolved = true; canBeConsumed = false; transitive = false
 }
-dependencies.add(rawVoid.name, 'curse.maven:the-deep-void-982999:8507128')
-dependencies.add(mappedVoid.name, fg.deobf('curse.maven:the-deep-void-982999:8507128'))
+dependencies.add(rawVoid.name, 'curse.maven:the-deep-void-982999:10193940')
+dependencies.add(mappedVoid.name, fg.deobf('curse.maven:the-deep-void-982999:10193940'))
 def controlCompile = tasks.register('compileDeepVoidPlacementControl', JavaCompile) {
     dependsOn('classes')
     source(file('scripts/DeepVoidPlacementControl.java'))

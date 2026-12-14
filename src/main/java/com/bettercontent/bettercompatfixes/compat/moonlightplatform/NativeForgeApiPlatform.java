@@ -21,7 +21,7 @@ public final class NativeForgeApiPlatform {
     public static final Map<String, String> VERSIONS = Map.of(
             "fabric_api", "0.92.6+1.11.14+1.20.1", "fabric_api_base", "0.4.32+ef105b4977",
             "fabric_events_interaction_v0", "0.6.5+0f26153f77", "fabric_resource_loader_v0", "0.11.12+4b4151c077",
-            "moonlight", "1.20-2.16.34");
+            "moonlight", "1.20-2.16.39");
     private NativeForgeApiPlatform() {}
 
     /** Original presence query ALWAYS executes first; unknown/error populations retain its result. */

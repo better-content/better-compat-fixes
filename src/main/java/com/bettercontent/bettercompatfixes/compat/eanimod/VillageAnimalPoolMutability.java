@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class VillageAnimalPoolMutability {
     private VillageAnimalPoolMutability() { }
 
-    static boolean applies(String version) { return "0.11.12".equals(version); }
+    static boolean applies(String version) { return "0.11.16".equals(version); }
 
     static <T> List<T> mutableIfKnownImmutable(List<T> original) {
         return original instanceof ImmutableList<?> ? new ArrayList<>(original) : original;

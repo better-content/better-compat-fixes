@@ -16,7 +16,7 @@ import slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache;
  */
 @Mixin(targets = "slimeknights.tconstruct.library.recipe.material.MaterialRecipeCache", remap = false)
 public abstract class MaterialRecipeCacheDietMixin {
-    @WrapMethod(method = "getAllVariants", remap = false, require = 1)
+    @WrapMethod(method = {"getAllVariants", "getHiddenVariants"}, remap = false, require = 2)
     private static List<MaterialVariantId> betterContent$readVariants(Operation<List<MaterialVariantId>> original) {
         synchronized (MaterialRecipeCache.class) {
             return original.call();
@@ -31,7 +31,7 @@ public abstract class MaterialRecipeCacheDietMixin {
     }
 
     // RecipeCacheInvalidator invokes this callback to clear KNOWN_VARIANTS and SORTED_VARIANTS.
-    @WrapMethod(method = "lambda$static$0", remap = false, require = 1)
+    @WrapMethod(method = "lambda$static$4()V", remap = false, require = 1)
     private static void betterContent$clearVariants(Operation<Void> original) {
         synchronized (MaterialRecipeCache.class) {
             original.call();

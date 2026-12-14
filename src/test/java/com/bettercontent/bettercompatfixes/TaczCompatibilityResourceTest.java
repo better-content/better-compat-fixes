@@ -20,14 +20,14 @@ final class TaczCompatibilityResourceTest {
         assertTrue(client.contains("tacz.ClientAssetsManagerAccessor"));
 
         final String plugin = Files.readString(SOURCE_ROOT.resolve("compat/plugin/BetterContentMixinPlugin.java"));
-        assertTrue(plugin.contains("hasVersion(mods, \"tacz\", \"1.20.1-1.1.8-hotfix\")"));
+        assertTrue(plugin.contains("hasVersion(mods, \"tacz\", \"1.2.0-hotfix2\")"));
     }
 
     @Test
     void buildPinsTheInspectedTaczArtifactAndRecoveryUsesNativeDisplayInitialization() throws IOException {
         final String build = Files.readString(Path.of("build.gradle.kts"));
         final String recovery = Files.readString(SOURCE_ROOT.resolve("compat/tacz/TaczDisplayCacheRecovery.java"));
-        assertTrue(build.contains("curse.maven:timeless-and-classics-zero-1028108:8141310"));
+        assertTrue(build.contains("curse.maven:timeless-and-classics-zero-1028108:10115732"));
         assertTrue(recovery.contains("display/guns"));
         assertTrue(recovery.contains("display/ammo"));
         assertTrue(recovery.contains("display/attachments"));

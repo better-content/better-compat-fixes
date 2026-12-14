@@ -56,7 +56,11 @@ final class DhOpaqueDepthNativeContractTest {
 
     @Test
     void pinnedDhExposesTheDirectTransparencyApi() throws Exception {
-        Path jar = pinnedJar("bc.dhDepth.dh", "ce3814dd5971edda4d04c3a42ef0df5c6cf8e10d");
+        verifyTransparency(pinnedJar("bc.dhDepth.dh", "ce3814dd5971edda4d04c3a42ef0df5c6cf8e10d"), true);
+        verifyTransparency(pinnedJar("bc.dhDepth.dh3", "b823027f82f214f7abd3de422923cb7cfd6ec2a3"), false);
+    }
+
+    private static void verifyTransparency(Path jar, boolean hasFake) throws Exception {
         try (ZipFile zip = new ZipFile(jar.toFile())) {
             ClassNode graphics = readClass(zip,
                     "com/seibel/distanthorizons/api/interfaces/config/client/IDhApiGraphicsConfig.class");
@@ -64,7 +68,8 @@ final class DhOpaqueDepthNativeContractTest {
                     && method.desc.equals("()Lcom/seibel/distanthorizons/api/interfaces/config/IDhApiConfigValue;")));
             ClassNode modes = readClass(zip,
                     "com/seibel/distanthorizons/api/enums/rendering/EDhApiTransparency.class");
-            for (String mode : new String[]{"DISABLED", "FAKE", "COMPLETE"})
+            assertEquals(hasFake, modes.fields.stream().anyMatch(field -> field.name.equals("FAKE")));
+            for (String mode : new String[]{"DISABLED", "COMPLETE"})
                 assertTrue(modes.fields.stream().anyMatch(field -> field.name.equals(mode)));
         }
     }
@@ -78,7 +83,7 @@ final class DhOpaqueDepthNativeContractTest {
         assertFalse(config.getAsJsonArray("mixins").asList().stream().anyMatch(value -> value.getAsString().equals(name)));
         String plugin = Files.readString(Path.of(ROOT + "compat/plugin/BetterContentMixinPlugin.java"));
         assertTrue(plugin.contains("hasVersion(mods, \"oculus\", \"1.8.0\")"));
-        assertTrue(plugin.contains("hasVersion(mods, \"distanthorizons\", \"2.4.5-b\")"));
+        assertTrue(plugin.contains("hasVersion(mods, \"distanthorizons\", \"3.4.1\")"));
         String mixin = Files.readString(Path.of(ROOT + "mixin/oculus/DHCompatInternalMixin.java"));
         assertTrue(mixin.contains("getDepthTexNoTranslucent()I"));
         assertTrue(mixin.contains("require = 2, allow = 2"));

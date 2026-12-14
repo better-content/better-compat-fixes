@@ -16,12 +16,12 @@ loader = importlib.util.spec_from_file_location('fuel_sdk_v2', MODULE)
 v2 = importlib.util.module_from_spec(loader)
 loader.loader.exec_module(v2)
 
-COORDINATE = 'bettercontent.fuel.fixture:adpother:8.1.49.0-bc-runtime.2'
-RELATIVE = Path('bettercontent/fuel/fixture/adpother/8.1.49.0-bc-runtime.2/adpother-8.1.49.0-bc-runtime.2.jar')
-INPUT = 'AdPother-1.20.1-8.1.49.0-build.2294.jar'
-INPUT_SHA256 = '4d66ceb91116d2f1dbc55a125cf8b237a11e3eba7787908c066e3ee9d18f4de5'
-INPUT_SHA1 = 'fa630492fadb60027176fd73a3a1a95c295f295d'
-OUTPUT_SHA256 = '8d01d3db3f30d5ecce66cb44a75b79cd684c34f35127573c17c1ddc9ebaa979f'
+COORDINATE = 'bettercontent.fuel.fixture:adpother:8.1.54.0-bc-runtime.2'
+RELATIVE = Path('bettercontent/fuel/fixture/adpother/8.1.54.0-bc-runtime.2/adpother-8.1.54.0-bc-runtime.2.jar')
+INPUT = 'AdPother-1.20.1-8.1.54.0-build.2396.jar'
+INPUT_SHA256 = 'ded945437a2cfd62607dcd64803b5f24af9ad6f49b1638ad33b0096f558986b1'
+INPUT_SHA1 = '7b846a19a7edd5de7168c4d5b6b16cde6dc7f37b'
+OUTPUT_SHA256 = 'ea94d08221cd64ebed3e28f7968c531dcf8cae380934f1a459f35c9ca659cded'
 COREMODS_SHA256 = 'd41c0bb1f59f73ba2ccdfb7d57f70635ab6a4b4098a838113158566f68d6638d'
 
 
@@ -46,7 +46,7 @@ def corrected(original, spec_path=v2.SPEC):
     # The immutable SDK version must never feed different bytes to FG's mapping cache.
     v2.digest_matches(revised, OUTPUT_SHA256)
     before, after = v2.inventory(original), v2.inventory(revised)
-    v2.require(len(before) == 321 and before == after, 'AdPother SDK class invariance failure')
+    v2.require(len(before) == 332 and before == after, 'AdPother SDK class invariance failure')
     _, old_entries = v2.archive(original)
     _, new_entries = v2.archive(revised)
     v2.require(old_entries.keys() == new_entries.keys(), 'SDK archive membership drift')
@@ -80,7 +80,7 @@ def prepare(original_path, root, spec_path=v2.SPEC):
             v2.require(v2.read_file(destination) == revised, 'immutable SDK coordinate differs; choose a new reviewed version')
         receipt = {'schema': 'bc.fuel_sdk_adpother.v1', 'coordinate': COORDINATE,
                    'input_sha256': v2.sha(original), 'output_sha256': v2.sha(revised),
-                   'class_count': 321, 'all_class_bytes_preserved': True, 'resources': resources,
+                   'class_count': 332, 'all_class_bytes_preserved': True, 'resources': resources,
                    'production_provider_qualification': 'NOT_PERFORMED_SDK_RESOURCE_STAGE_ONLY',
                    'runtime_acceptance': 'NOT_EVALUATED', 'publication': 'LOCAL_ONLY_NO_REDISTRIBUTION_GRANT',
                    'spec_sha256': v2.sha(v2.read_file(spec_path)),

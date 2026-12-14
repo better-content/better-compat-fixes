@@ -89,6 +89,23 @@ final class ClientReloadNativeContractTest {
         }
     }
 
+    @Test void dh3RestoresCurrentWorldAndPropagatesRequestFailuresWithoutPackHooks() throws Exception {
+        Path jar = pin("bc.dhDepth.dh3", "2afcd38c943e4da5a185a940f937e712f24e1399749544db306c9c242e58a113");
+        try (ZipFile zip = new ZipFile(jar.toFile())) {
+            var getter = read(zip, "com/seibel/distanthorizons/common/wrappers/block/TintGetterOverride_forge");
+            var update = getter.methods.stream().filter(m -> m.name.equals("update")).findFirst().orElseThrow();
+            var world = calls(update, "com/seibel/distanthorizons/core/wrapperInterfaces/world/IClientLevelWrapper",
+                    "getWrappedMcObject", "()Ljava/lang/Object;").get(0);
+            assertTrue(Arrays.stream(update.instructions.toArray()).anyMatch(op -> op instanceof FieldInsnNode f
+                    && f.getOpcode() == Opcodes.PUTFIELD && f.name.equals("parent") && f.owner.equals(getter.name)
+                    && update.instructions.indexOf(f) > update.instructions.indexOf(world)));
+            var queue = read(zip, "com/seibel/distanthorizons/core/multiplayer/client/AbstractFullDataNetworkRequestQueue");
+            assertTrue(queue.methods.stream().anyMatch(m -> !calls(m, "java/util/concurrent/Semaphore", "release", "()V").isEmpty()
+                    && !calls(m, "java/util/concurrent/CompletableFuture", "completeExceptionally", "(Ljava/lang/Throwable;)Z").isEmpty()));
+        }
+        assertFalse(Files.readString(Path.of("src/main/resources/better_compat_fixes.mixins.json")).contains("distanthorizons."));
+    }
+
     @Test void optionalSkinHelperIsExactlyPinnedNonUniqueAndDelegatesBothOptionalDefaults() throws Exception {
         Path jar = pin("bc.clientReload.tinkercompat", "e8929d00d44efbff0811810f15faa31be07e53f7073a5b068638e07690670f49");
         try (ZipFile zip = new ZipFile(jar.toFile())) {
@@ -124,13 +141,13 @@ final class ClientReloadNativeContractTest {
 
     @Test void allNewHooksAreClientOnlyAndVersionGated() throws Exception {
         var config = JsonParser.parseString(Files.readString(Path.of("src/main/resources/better_compat_fixes.mixins.json"))).getAsJsonObject();
-        for (String name : List.of("iceandfire.TabulaModelHandlerHelperMixin", "distanthorizons.AbstractDhTintGetterMixin", "distanthorizons.TintGetterOverrideMixin")) {
+        for (String name : List.of("iceandfire.TabulaModelHandlerHelperMixin")) {
             assertTrue(config.getAsJsonArray("client").asList().stream().anyMatch(v -> v.getAsString().equals(name)));
             assertFalse(config.getAsJsonArray("mixins").asList().stream().anyMatch(v -> v.getAsString().equals(name)));
         }
         String plugin = Files.readString(Path.of("src/main/java/com/bettercontent/bettercompatfixes/compat/plugin/BetterContentMixinPlugin.java"));
         assertTrue(plugin.contains("hasVersion(mods, \"iceandfire\", \"2.1.13-1.20.1\")"));
-        assertTrue(plugin.contains("hasVersion(mods, \"distanthorizons\", \"2.4.5-b\")"));
+        assertTrue(plugin.contains("hasVersion(mods, \"distanthorizons\", \"3.4.1\")"));
         assertFalse(plugin.contains("OptionalTinkerItemSkinsMixin"), "Frozen provider plugin must remain unchanged");
         var skins = JsonParser.parseString(Files.readString(Path.of("src/main/resources/better_compat_fixes.optional_tinker_skins.mixins.json"))).getAsJsonObject();
         assertTrue(skins.get("required").getAsBoolean());

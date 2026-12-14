@@ -20,8 +20,8 @@ public final class Oc2rMixinPlugin implements IMixinConfigPlugin {
         if (mods == null) throw new IllegalStateException("OC2R compatibility requires a resolved loading mod list");
         var file = mods.getModFileById("oc2r");
         if (file == null) return false;
-        if (file.getMods().stream().noneMatch(m -> m.getModId().equals("oc2r") && m.getVersion().toString().equals("2.2.12")))
-            throw new IllegalStateException("OC2R echo compatibility requires exactly 2.2.12");
+        if (file.getMods().stream().noneMatch(m -> m.getModId().equals("oc2r") && m.getVersion().toString().equals("2.2.13")))
+            throw new IllegalStateException("OC2R echo compatibility requires exactly 2.2.13");
         try {
             var path = file.getFile().findResource("li/cil/oc2/common/inet/DefaultSessionLayer.class");
             String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(path)));

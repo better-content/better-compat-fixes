@@ -12,7 +12,7 @@ def tool = new File(gradle.gradleUserHomeDir, 'caches/forge_gradle/maven_downloa
 def mapping = new File(gradle.gradleUserHomeDir, 'caches/forge_gradle/mcp_repo/net/minecraft/mapping/1.20.1/mapping-1.20.1-mapping.zip')
 def hashes = [
     'ffapi-native': '447b9e285717e66e95924e190a13f5a2079b969af70ed4c6577d40cad9423351',
-    'moonlight-native': 'ec130f96cb65ce97d600880127322656021bd5c6e60a976de9eb9403e5f3d5a3',
+    'moonlight-native': 'd00185506837a1e094a78f4522671c335816e5235f2a7e30fb9081a04b4f5d59',
     'base': 'ccfa049091ce36c8ba4fab642c5c7291f4eb7729afed65a43ec1bebd999550a9',
     'interaction': 'bc2e6f06e8791cc98fce43408427d6a5125645c75abb153abdcfa009c3ba458c',
     'resource': '254113f0d62b8b953abe3a20f053060a61ad21c480304442b80275a2389e82de']

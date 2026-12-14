@@ -22,7 +22,7 @@ class Controls(unittest.TestCase):
     def root(self):
         return Path(tempfile.mkdtemp(prefix=self._testMethodName + '-', dir=EVIDENCE))
 
-    def test_exact_production_resource_bytes_and_all_321_classes(self):
+    def test_exact_production_resource_bytes_and_all_332_classes(self):
         raw = m.v2.read_file(ORIGINAL)
         revised, resources = m.corrected(raw)
         artifact = m.v2.load_spec()['artifacts'][-1]
@@ -30,7 +30,7 @@ class Controls(unittest.TestCase):
         self.assertEqual(production, revised)
         self.assertEqual(m.OUTPUT_SHA256, m.v2.sha(revised))
         self.assertEqual(m.v2.inventory(raw), m.v2.inventory(revised))
-        self.assertEqual(321, len(m.v2.inventory(revised)))
+        self.assertEqual(332, len(m.v2.inventory(revised)))
         self.assertEqual([['META-INF/coremods.json']], [r['path'] for r in resources])
 
     def test_every_other_uncompressed_resource_script_license_unchanged(self):
@@ -57,7 +57,7 @@ class Controls(unittest.TestCase):
             self.assertEqual(raw, (attempt / m.INPUT).read_bytes())
             receipt = m.v2.parse_json((attempt / 'sdk-receipt.json').read_bytes())
             self.assertEqual('NOT_PERFORMED_SDK_RESOURCE_STAGE_ONLY', receipt['production_provider_qualification'])
-            self.assertEqual(321, receipt['class_count'])
+            self.assertEqual(332, receipt['class_count'])
         self.assertEqual(raw, m.v2.read_file(ORIGINAL))
 
     def test_existing_foreign_coordinate_rejected_and_retained(self):
@@ -182,9 +182,9 @@ class Controls(unittest.TestCase):
         build = (m.MODULE.parent.parent / 'build.gradle.kts').read_text()
         contract = (m.MODULE.parent.parent / 'gradle/fuel-sdk-adpother.gradle').read_text()
         self.assertLess(build.index('apply(from = "gradle/fuel-sdk-adpother.gradle")'), build.index('dependencies {'))
-        self.assertNotIn('runtimeOnly(fg.deobf("curse.maven:pollution-of-the-realms-269973:8554528"))', build)
+        self.assertNotIn('runtimeOnly(fg.deobf("curse.maven:pollution-of-the-realms-269973:9919400"))', build)
         self.assertIn('runtimeOnly(fg.deobf(project.extra["bcFuelSdkAdpotherCoordinate"] as String))', build)
-        for pin in ('cold-sweat-506194:7893262', 'little-logistics-570050:4799459'):
+        for pin in ('cold-sweat-506194:9391559', 'little-logistics-570050:4799459'):
             self.assertIn('compileOnly(fg.deobf("curse.maven:' + pin + '"))', build)
             self.assertIn('runtimeOnly(fg.deobf("curse.maven:' + pin + '"))', build)
         self.assertEqual(1, build.count('args("--mixin.config", "better_compat_fixes.fuel_fixture.mixins.json")'))
@@ -202,7 +202,7 @@ class Controls(unittest.TestCase):
         self.assertIn("'--original', originalJar", contract)
         self.assertIn('forRepositories(localRepository)', contract)
         self.assertIn('metadataSources { artifact() }', contract)
-        self.assertIn("includeVersion('bettercontent.fuel.fixture', 'adpother', '8.1.49.0-bc-runtime.2')", contract)
+        self.assertIn("includeVersion('bettercontent.fuel.fixture', 'adpother', '8.1.54.0-bc-runtime.2')", contract)
         self.assertNotIn("includeGroup('bettercontent.fuel.fixture')", contract)
         self.assertIn('incoming.beforeResolve', contract)
         self.assertIn('incoming.afterResolve', contract)

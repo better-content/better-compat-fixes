@@ -65,8 +65,8 @@ final class BcFixesResourceTest {
                 "DTAether's obsolete imbued branch tag entry must remain a common mixin");
         assertTrue(clientMixins.contains(new JsonPrimitive("adpother.LevelRendererMixin")),
                 "acid-rain texture selection must follow vanilla precipitation bindings");
-        assertTrue(clientMixins.contains(new JsonPrimitive("sodiumdynamiclights.SodiumDynamicLightsMixin")),
-                "dynamic-light resource registration must be scheduled on the client thread");
+        assertTrue(!clientMixins.contains(new JsonPrimitive("sodiumdynamiclights.SodiumDynamicLightsMixin")),
+                "2.0 installs a resource-manager hook instead of registering a listener during clientSetup");
     }
 
     @Test

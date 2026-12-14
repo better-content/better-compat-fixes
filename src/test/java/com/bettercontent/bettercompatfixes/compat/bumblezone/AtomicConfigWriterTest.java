@@ -138,10 +138,10 @@ final class AtomicConfigWriterTest {
         assertEquals(OLD, Files.readString(path)); assertEquals(OLD, Files.readString(other));
     }
     @Test void optionalVersionAndFileScopeAreExact() {
-        assertTrue(BumblezoneAtomicConfig.applies("7.13.4+1.20.1-forge", "the_bumblezone/general.toml"));
-        for (String version : new String[]{null, "", "7.13.4", "7.13.5+1.20.1-forge"})
+        assertTrue(BumblezoneAtomicConfig.applies("7.20.1+1.20.1-forge", "the_bumblezone/general.toml"));
+        for (String version : new String[]{null, "", "7.20.1", "7.20.2+1.20.1-forge"})
             assertFalse(BumblezoneAtomicConfig.applies(version, "the_bumblezone/general.toml"));
         for (String file : new String[]{null, "", "other/general.toml", "the_bumblezone/../general.toml", "the_bumblezone/unreviewed.toml"})
-            assertFalse(BumblezoneAtomicConfig.applies("7.13.4+1.20.1-forge", file));
+            assertFalse(BumblezoneAtomicConfig.applies("7.20.1+1.20.1-forge", file));
     }
 }

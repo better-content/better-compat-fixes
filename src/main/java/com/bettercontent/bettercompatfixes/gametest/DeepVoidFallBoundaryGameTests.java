@@ -3,9 +3,9 @@ package com.bettercontent.bettercompatfixes.gametest;
 import com.bettercontent.bettercompatfixes.BetterContentFixes;
 import com.bettercontent.bettercompatfixes.compat.DeepVoidFallBoundary;
 import com.mojang.authlib.GameProfile;
-import net.mcreator.thedeepvoid.configuration.DeepVoidConfigConfiguration;
-import net.mcreator.thedeepvoid.network.TheDeepVoidModVariables;
-import net.mcreator.thedeepvoid.procedures.IfPlayerFallsInVoidProcedure;
+import net.sombrius.thedeepvoid.configuration.DeepVoidConfigConfiguration;
+import net.sombrius.thedeepvoid.network.TheDeepVoidModVariables;
+import net.sombrius.thedeepvoid.procedures.IfPlayerFallsInVoidProcedure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -95,12 +95,12 @@ public final class DeepVoidFallBoundaryGameTests {
         final var variables = TheDeepVoidModVariables.MapVariables.get(level);
         final boolean originalPlaced = variables.CultTemplePlaced;
         final boolean originalRule = level.getGameRules().getBoolean(
-                net.mcreator.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE);
+                net.sombrius.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE);
         spec.setConfig(copyConfig(originalConfig));
         final Runnable restore = () -> {
             spec.setConfig(originalConfig);
             variables.CultTemplePlaced = originalPlaced;
-            level.getGameRules().getRule(net.mcreator.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE)
+            level.getGameRules().getRule(net.sombrius.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE)
                     .set(originalRule, level.getServer());
         };
         try {
@@ -122,21 +122,21 @@ public final class DeepVoidFallBoundaryGameTests {
                 level.setBlock(sample.pos(), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
                 variables.CultTemplePlaced = false;
                 DeepVoidConfigConfiguration.PLACECULTTEMPLE.set(false);
-                net.mcreator.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
+                net.sombrius.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
                 helper.assertTrue(!variables.CultTemplePlaced && level.getBlockState(sample.pos()).is(
                         net.minecraft.world.level.block.Blocks.BARRIER), "Disabled placement must remain disabled");
                 DeepVoidConfigConfiguration.PLACECULTTEMPLE.set(true);
-                level.getGameRules().getRule(net.mcreator.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE)
+                level.getGameRules().getRule(net.sombrius.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE)
                         .set(false, level.getServer());
-                net.mcreator.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
+                net.sombrius.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
                 helper.assertTrue(!variables.CultTemplePlaced, "Disabled gamerule must retain native guard");
-                level.getGameRules().getRule(net.mcreator.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE)
+                level.getGameRules().getRule(net.sombrius.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE)
                         .set(true, level.getServer());
-                net.mcreator.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
+                net.sombrius.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
                 helper.assertTrue(variables.CultTemplePlaced && level.getBlockState(sample.pos()).equals(sample.state()),
                         "Native template must place at -128, old=" + old);
                 level.setBlock(sample.pos(), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
-                net.mcreator.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
+                net.sombrius.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
                 helper.assertTrue(level.getBlockState(sample.pos()).is(net.minecraft.world.level.block.Blocks.BARRIER),
                         "Existing placement flag must prevent replacement");
             }

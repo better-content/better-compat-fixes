@@ -49,7 +49,7 @@ class TreasureUrnPureCheck {
             require(!(boolean) predicate.invoke(null, declined[0], declined[1], declined[2]));
         var policy = loader.loadClass("com.bettercontent.bettercompatfixes.compat.TreasureUrnCompatibility");
         var version = policy.getMethod("checkVersion", boolean.class, String.class);
-        require(!(boolean) version.invoke(null, false, null)); require((boolean) version.invoke(null, true, "1.20-3.1.43"));
+        require(!(boolean) version.invoke(null, false, null)); require((boolean) version.invoke(null, true, "1.20-3.1.45"));
         for (String unsupported : new String[]{null, "", "1.20-3.1.42", "1.20-3.1.44"}) rejects(version, true, unsupported);
         var classes = policy.getMethod("checkClasses", String.class, String.class);
         List<List<String>> pairs = new ArrayList<>();

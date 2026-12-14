@@ -31,7 +31,7 @@ def sites={ClassNode target,ClassNode mixin->
  new ZipFile(args[i+1]).withCloseable{z->
   pin(new File(args[i+1]).bytes,p[role].sha256)
   p[role].classes.each{name,hash->pin(z.getInputStream(z.getEntry(name.replace('.','/')+'.class')).bytes,hash);checks++}
-  def target=node(z.getInputStream(z.getEntry('net/mcreator/thedeepvoid/world/features/StructureFeature.class')).bytes)
+  def target=node(z.getInputStream(z.getEntry('net/sombrius/thedeepvoid/world/features/StructureFeature.class')).bytes)
   def mixin=compiled('mixin/deepvoid/FleshStructureFeatureMixin');sites(target,mixin);checks++
   mixin.methods.each{m->anns(m).findAll{it.desc.endsWith('/WrapOperation;')}.each{a->for(int n=0;n<a.values.size();n+=2)if(a.values[n]=='method')a.values[n+1]=[]}}
   boolean bad=false;try{sites(target,mixin)}catch(IllegalStateException expected){bad=true};need(bad,'Missing selector negative accepted');checks++

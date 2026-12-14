@@ -7,15 +7,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Move both native templates and their delayed floor openings to the actual world bottom. */
+/** Move both native templates and their inline floor openings to the actual world bottom. */
 @Pseudo
-@Mixin(targets = "net.mcreator.thedeepvoid.procedures.CultTemplePlacementProcedure", remap = false)
+@Mixin(targets = "net.sombrius.thedeepvoid.procedures.CultTemplePlacementProcedure", remap = false)
 public abstract class CultTemplePlacementProcedureMixin {
     @ModifyExpressionValue(
-            method = {
-                    "execute(Lnet/minecraftforge/eventbus/api/Event;Lnet/minecraft/world/level/LevelAccessor;)V",
-                    "lambda$execute$0", "lambda$execute$1"
-            },
+            method = "execute(Lnet/minecraftforge/eventbus/api/Event;Lnet/minecraft/world/level/LevelAccessor;)V",
             at = @At(value = "INVOKE", target = "Ljava/lang/Double;doubleValue()D", remap = false),
             remap = false, require = 6, allow = 6)
     private static double better_compat_fixes$actualWorldBottom(

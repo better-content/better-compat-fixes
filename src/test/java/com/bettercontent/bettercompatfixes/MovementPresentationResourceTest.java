@@ -19,10 +19,7 @@ final class MovementPresentationResourceTest {
         final JsonObject config = JsonParser.parseReader(Files.newBufferedReader(MIXIN_CONFIG)).getAsJsonObject();
         final String client = config.getAsJsonArray("client").toString();
 
-        assertTrue(client.contains("parcool.DodgeMixin"));
-        assertTrue(client.contains("parcool.ClingToCliffPlayerRotationMixin"));
-        assertTrue(client.contains("parcool.ClingToCliffAscendingGrabMixin"));
-        assertTrue(client.contains("epicfight.EpicParCoolLedgeCameraMixin"));
+        assertFalse(config.toString().toLowerCase(java.util.Locale.ROOT).contains("parcool"));
         assertTrue(client.contains("epicfight.EpicFightClimbCameraMixin"));
         assertFalse(client.contains("minecraft.LocalPlayerSprintMixin"));
         assertTrue(client.contains("epicfight.FirstPersonRendererMixin"));
@@ -35,7 +32,8 @@ final class MovementPresentationResourceTest {
         final String plugin = Files.readString(SOURCE_ROOT.resolve("compat/plugin/BetterContentMixinPlugin.java"));
         final String metadata = Files.readString(Path.of("src/main/resources/META-INF/mods.toml"));
 
-        assertTrue(plugin.contains("hasVersion(mods, \"parcool\", \"3.4.3.3\")"));
+        assertFalse(plugin.toLowerCase(java.util.Locale.ROOT).contains("parcool"));
+        assertTrue(metadata.contains("modId=\"parcool\"\n    mandatory=false\n    versionRange=\"[4.0.2.0]\""));
         assertTrue(plugin.contains("hasVersion(mods, \"epicfight\", \"20.14.17\")"));
         assertTrue(metadata.contains("modId=\"parcool\""));
         assertTrue(metadata.contains("modId=\"pingwheel\""));
@@ -44,65 +42,31 @@ final class MovementPresentationResourceTest {
     }
 
     @Test
-    void physicalArrowDodgeKeepsNativeEligibilityAndVanillaSprint() throws IOException {
-        final String mixin = Files.readString(SOURCE_ROOT.resolve("mixin/parcool/DodgeMixin.java"));
+    void nativeDodgeKeepsVanillaSprintWithoutAGestureListener() throws IOException {
         final String config = Files.readString(SOURCE_ROOT.resolve("config/BcFixesClientConfig.java"));
-
-        assertTrue(mixin.contains("return Boolean.FALSE")); // No duplicate native movement-key double taps.
-        assertTrue(mixin.contains("DodgeDirection.Front : DodgeDirection.Back"));
-        assertTrue(mixin.contains("getLastMoveVector()Lnet/minecraft/world/phys/Vec3;"));
-        assertTrue(mixin.contains("@ModifyVariable") && mixin.contains("require = 1"));
-        final String arrows = Files.readString(SOURCE_ROOT.resolve("client/ArrowDoubleTapDodgeClient.java"));
-        for (String key : new String[] {"UP", "DOWN", "LEFT", "RIGHT"}) {
-            assertTrue(arrows.contains("GLFW.GLFW_KEY_" + key));
-        }
-        assertTrue(arrows.contains("if (!InputConstants.isKeyDown(window, GLFW.GLFW_KEY_LEFT_SHIFT)) {\n"
-                + "            TRACKER.reset();\n            return;\n        }"));
-        assertTrue(arrows.contains("minecraft.player.isShiftKeyDown()"));
-        assertTrue(arrows.contains("minecraft.player.isCrouching()"));
-        assertTrue(arrows.contains("minecraft.options.keyShift.isDown()"));
-        assertTrue(arrows.contains("TRACKER.reset()"));
-        assertFalse(arrows.contains("setDown("));
-        assertFalse(arrows.contains("setDeltaMovement("));
+        assertFalse(Files.exists(SOURCE_ROOT.resolve("mixin/parcool/DodgeMixin.java")));
+        assertFalse(Files.exists(SOURCE_ROOT.resolve("client/ArrowDoubleTapDodgeClient.java")));
         assertFalse(config.contains("directionalDoubleTapDodge"));
         assertFalse(config.contains("doubleTapWindowTicks"));
         assertFalse(config.contains("replaceForwardDoubleTapSprint"));
         assertFalse(Files.exists(SOURCE_ROOT.resolve("client/ParCoolDirectionalDodgeClient.java")));
-        assertTrue(Files.exists(SOURCE_ROOT.resolve("client/DirectionalDoubleTapTracker.java")));
+        assertFalse(Files.exists(SOURCE_ROOT.resolve("client/DirectionalDoubleTapTracker.java")));
         assertFalse(Files.exists(SOURCE_ROOT.resolve("client/VanillaDoubleTapSprintSuppressor.java")));
     }
 
     @Test
-    void parCoolClimbOnlySuppressesItsForcedBodyRotation() throws IOException {
-        final String mixin = Files.readString(
-                SOURCE_ROOT.resolve("mixin/parcool/ClingToCliffPlayerRotationMixin.java"));
-
-        assertTrue(mixin.contains("com.alrex.parcool.common.action.impl.ClingToCliff"));
-        assertTrue(mixin.contains("method = \"onRenderTick\""));
-        assertTrue(mixin.contains("cancellable = true"));
-        assertTrue(mixin.contains("callbackInfo.cancel()"));
-        assertTrue(mixin.contains("climb motion and camera input"));
+    void ledgeReachAndCameraHaveNoPackOverrides() {
+        assertFalse(Files.exists(SOURCE_ROOT.resolve("mixin/parcool/ClingToCliffPlayerRotationMixin.java")));
+        assertFalse(Files.exists(SOURCE_ROOT.resolve("mixin/parcool/ClingToCliffAscendingGrabMixin.java")));
+        assertFalse(Files.exists(SOURCE_ROOT.resolve("mixin/epicfight/EpicParCoolLedgeCameraMixin.java")));
     }
 
     @Test
-    void ledgeChangesKeepNativeReachAndUnrelatedPovSettings() throws IOException {
-        final String grab = Files.readString(SOURCE_ROOT.resolve("mixin/parcool/ClingToCliffAscendingGrabMixin.java"));
-        assertTrue(grab.contains("method = \"canStart("));
-        assertTrue(grab.contains("@Constant(doubleValue = 0.2D)"));
-        assertTrue(grab.contains("return Double.POSITIVE_INFINITY"));
-        assertTrue(grab.contains("require = 1") && grab.contains("allow = 1"));
-        assertFalse(grab.contains("callbackInfo.cancel()"));
-        final String camera = Files.readString(SOURCE_ROOT.resolve("mixin/epicfight/EpicParCoolLedgeCameraMixin.java"));
-        assertTrue(camera.contains("\"epicparcool\".equals(name.getNamespace())"));
-        assertTrue(camera.contains("if (!ledgeHang) return"));
-        assertTrue(camera.contains("original.cameraTransform()"));
-        assertTrue(camera.contains("original.visibilities()"));
-        assertTrue(camera.contains("original.rootTransformation()"));
-        assertTrue(camera.contains("original.visibilityOthers()"));
-        assertTrue(camera.contains("original.hasUniqueAnimation()"));
-        assertTrue(camera.contains("original.syncFrame()"));
-        final String plugin = Files.readString(SOURCE_ROOT.resolve("compat/plugin/BetterContentMixinPlugin.java"));
-        assertTrue(plugin.contains("hasVersion(mods, \"epicparcool\", \"20.12.0.1\")"));
+    void nativeHangOnListensToHangInput() throws Exception {
+        try (var zip = ParCoolDodgeNativeContractTest.nativeJar()) {
+            var method = ParCoolDodgeNativeContractTest.method(zip, "common/action/impl/HangOn", "getKeyBind");
+            assertTrue(ParCoolDodgeNativeContractTest.fields(method).contains("HANG"));
+        }
     }
 
     @Test

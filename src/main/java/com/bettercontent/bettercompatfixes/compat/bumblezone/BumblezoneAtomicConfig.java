@@ -28,7 +28,7 @@ public final class BumblezoneAtomicConfig {
     private BumblezoneAtomicConfig() {}
 
     public static boolean applies(String version, String file) {
-        return "7.13.4+1.20.1-forge".equals(version) && file != null && FILES.contains(file);
+        return "7.20.1+1.20.1-forge".equals(version) && file != null && FILES.contains(file);
     }
 
     public static void register(ModLoadingContext context, ModConfig.Type type, IConfigSpec<?> spec, String file) {

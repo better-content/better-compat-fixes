@@ -117,7 +117,6 @@ tasks.named<JavaCompile>(chunkIoMixins.compileJavaTaskName) {
 }
 
 
-// Mirror the pack's authored disabled optional fillet recipe only in source GameTests.
 // This source set is never included in the production JAR.
 val nativeFixture by sourceSets.creating {
     compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
@@ -156,7 +155,6 @@ tasks.withType<Jar>().configureEach {
         }
     }
 }
-val authoredStarcatcherFillet = file("../../better-content-modpack/kubejs/data/starcatcher/recipes/aquaculture_fillet.json")
 // Exact authored pack repairs for malformed optional upstream data, never shipping fixes here.
 val authoredRespiteOverrides = listOf(
     "recipes/filling/water_cup.json", "recipes/pouring/water_cup.json",
@@ -164,12 +162,10 @@ val authoredRespiteOverrides = listOf(
     "advancements/main/stunt_tea_bush.json"
 ).associateWith { file("../../better-content-modpack/kubejs/data/farmersrespite/$it") }
 tasks.named<ProcessResources>(nativeFixture.processResourcesTaskName) {
-    from(authoredStarcatcherFillet) { into("data/starcatcher/recipes") }
     if (withTconCombatFirstFixture) from("src/tconCombatFixture/resources")
     authoredRespiteOverrides.forEach { (relative, authored) ->
         from(authored) { into("data/farmersrespite/${relative.substringBeforeLast('/')}") }
     }
-    doLast { check(authoredStarcatcherFillet.isFile) { "Missing authored disabled Starcatcher recipe" } }
 }
 
 minecraft {
@@ -282,8 +278,9 @@ val pneumaticNativePins = configurations.create("pneumaticNativePins") { isTrans
 val dhDepthNativePins = configurations.create("dhDepthNativePins") { isTransitive = false }
 val clientReloadNativePins = configurations.create("clientReloadNativePins") { isTransitive = false }
 val markerRenderNativePins = configurations.create("markerRenderNativePins") { isTransitive = false }
+val sgiNativePins = configurations.create("sgiNativePins") { isTransitive = false }
+val tconNativePins = configurations.create("tconNativePins") { isTransitive = false }
 val parCoolNativePins = configurations.create("parCoolNativePins") { isTransitive = false }
-val epicParCoolNativePins = configurations.create("epicParCoolNativePins") { isTransitive = false }
 val quarkSortNativePins = configurations.create("quarkSortNativePins") { isTransitive = false }
 val backpackEquipmentNativePins = configurations.create("backpackEquipmentNativePins") { isTransitive = false }
 val starcatcherNativePins = configurations.create("starcatcherNativePins") { isTransitive = false }
@@ -315,22 +312,22 @@ dependencies {
     add(urnMixins.annotationProcessorConfigurationName, "org.spongepowered:mixin:0.8.5:processor")
     add(chunkIoMixins.annotationProcessorConfigurationName, "org.spongepowered:mixin:0.8.5:processor")
     add(chunkIoMixins.annotationProcessorConfigurationName, "io.github.llamalad7:mixinextras-common:$mixinExtrasVersion")
-    add(urnNativePins.name, "curse.maven:supplementaries-412082:7884611")
-    add(urnMappedOracle.name, fg.deobf("curse.maven:supplementaries-412082:7884611"))
-    compileOnly(fg.deobf("curse.maven:supplementaries-412082:7884611"))
-    compileOnly(fg.deobf("curse.maven:selene-499980:8261419"))
-    runtimeOnly(fg.deobf("curse.maven:supplementaries-412082:7884611"))
-    if (!withNativeForgeApiFixture) runtimeOnly(fg.deobf("curse.maven:selene-499980:8261419"))
+    add(urnNativePins.name, "curse.maven:supplementaries-412082:9635391")
+    add(urnMappedOracle.name, fg.deobf("curse.maven:supplementaries-412082:9635391"))
+    compileOnly(fg.deobf("curse.maven:supplementaries-412082:9635391"))
+    compileOnly(fg.deobf("curse.maven:selene-499980:9493250"))
+    runtimeOnly(fg.deobf("curse.maven:supplementaries-412082:9635391"))
+    if (!withNativeForgeApiFixture) runtimeOnly(fg.deobf("curse.maven:selene-499980:9493250"))
     add(aetherRenderNativePins.name, "curse.maven:the-aether-255308:6134920")
-    add(heatNativePins.name, "curse.maven:kotlin-for-forge-351264:7291067")
+    add(heatNativePins.name, "curse.maven:kotlin-for-forge-351264:9695363")
     add(heatNativePins.name, "curse.maven:chemlib-340666:5128632")
     add(backpackEquipmentNativePins.name, "curse.maven:curios-api-309927:6418456")
-    add(backpackEquipmentNativePins.name, "curse.maven:sophisticated-backpacks-422301:7916619")
+    add(backpackEquipmentNativePins.name, "curse.maven:sophisticated-backpacks-422301:10219307")
     add(colonyEmiNativePins.name, "curse.maven:emi-580555:8081375")
-    add(colonyEmiNativePins.name, "curse.maven:jei-238222:9394360")
+    add(colonyEmiNativePins.name, "curse.maven:jei-238222:9882487")
     add(colonyEmiNativePins.name, "curse.maven:complicated-bees-1100137:8277762")
     compileOnly(fg.deobf("curse.maven:emi-580555:8081375"))
-    compileOnly(fg.deobf("curse.maven:jei-238222:9394360")) // Pinned JEMI slot-view ABI; no bundled JEI.
+    compileOnly(fg.deobf("curse.maven:jei-238222:9882487")) // Pinned JEMI slot-view ABI; no bundled JEI.
     compileOnly(fg.deobf("curse.maven:amendments-896746:7470401"))
     testImplementation(fg.deobf("curse.maven:emi-580555:8081375"))
     if (withTooltipFixture && providers.gradleProperty("withTooltipPanels").map(String::toBooleanStrict).getOrElse(false)) {
@@ -347,7 +344,7 @@ dependencies {
     compileOnly(fg.deobf("curse.maven:zeta-968868:7335229"))
     add(quarkSortNativePins.name, "curse.maven:quark-243121:6427817")
     add(quarkSortNativePins.name, "curse.maven:zeta-968868:7335229")
-    add(quarkSortNativePins.name, "curse.maven:sophisticated-core-618298:7916595")
+    add(quarkSortNativePins.name, "curse.maven:sophisticated-core-618298:10158083")
     add(quarkSortNativePins.name, "curse.maven:curios-api-309927:6418456")
     add(markerRenderNativePins.name, "curse.maven:realistic-block-physics-375616:6393411")
     add(markerRenderNativePins.name, "curse.maven:realistic-physics-1030082:6026115")
@@ -355,18 +352,24 @@ dependencies {
     compileOnly(fg.deobf("curse.maven:realistic-block-physics-375616:6393411"))
     compileOnly(fg.deobf("curse.maven:realistic-physics-1030082:6026115"))
     add(dhDepthNativePins.name, "curse.maven:oculus-581495:6020952")
-    add(dhDepthNativePins.name, "curse.maven:distant-horizons-508933:7375280")
+    add(dhDepthNativePins.name, "curse.maven:distant-horizons-508933:10154159")
+    // Keep the historical archive isolated from Gradle version conflict resolution.
+    add(clientReloadNativePins.name, "curse.maven:distant-horizons-508933:7375280")
     add(clientReloadNativePins.name, "curse.maven:ice-and-fire-dragons-264231:5633453")
     add(clientReloadNativePins.name, "curse.maven:epic-fight-tinker-compat-1491531:8684759")
     add(pneumaticNativePins.name, "curse.maven:pretty-pipes-376737:4769646")
-    add(pneumaticNativePins.name, "curse.maven:pneumaticcraft-repressurized-281849:7307654")
-    add(starcatcherNativePins.name, "curse.maven:starcatcher-1357603:7582886")
-    compileOnly(fg.deobf("curse.maven:starcatcher-1357603:7582886"))
-    runtimeOnly(fg.deobf("curse.maven:starcatcher-1357603:7582886"))
+    add(pneumaticNativePins.name, "curse.maven:pneumaticcraft-repressurized-281849:8411196")
+    val starcatcher = "curse.maven:starcatcher-1357603:10265816"
+    add(starcatcherNativePins.name, starcatcher)
+    compileOnly(fg.deobf(starcatcher))
+    runtimeOnly(fg.deobf(starcatcher))
+    runtimeOnly(fg.deobf("curse.maven:selling-bin-1483881:10143079"))
+    runtimeOnly(fg.deobf("curse.maven:fancytabsections-1537163:9621974"))
+    runtimeOnly(fg.deobf("curse.maven:libtooltips-1370245:10232894"))
     if (!spoilageWithoutHeat) {
         runtimeOnly(fg.deobf("bettercontent.local.heat:better-industrial-heat:0.1.0"))
         // Actual pack pins, not Heat's lower compatible development floor.
-        runtimeOnly(fg.deobf("curse.maven:kotlin-for-forge-351264:7291067"))
+        runtimeOnly(fg.deobf("curse.maven:kotlin-for-forge-351264:9695363"))
         runtimeOnly(fg.deobf("curse.maven:chemlib-340666:5128632"))
     }
     minecraft("net.minecraftforge:forge:${property("minecraft_version")}-${property("forge_version")}")
@@ -375,11 +378,11 @@ dependencies {
     if (withTooltipFixture) runtimeOnly(fg.deobf("bettercontent.local.tooltip:better-gameplay-notices:1.0.1"))
     else runtimeOnly(files(betterContentJar("better-gameplay-notices", "better-gameplay-notices-1.0.1.jar")))
     compileOnly(files(betterContentJar("better-survival-hud", "better-survival-hud-1.0.0.jar")))
-    compileOnly(fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:7307654"))
+    compileOnly(fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:8411196"))
     // Typed client-only optional tooltip adapters; neither provider is packaged here.
-    compileOnly(fg.deobf("curse.maven:blood-magic-224791:7956981"))
+    compileOnly(fg.deobf("curse.maven:blood-magic-224791:8516586"))
     compileOnly(fg.deobf("curse.maven:ars-nouveau-401955:6688854"))
-    runtimeOnly(fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:7307654"))
+    runtimeOnly(fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:8411196"))
     runtimeOnly(fg.deobf(project.extra["bcFuelSdkAdpotherCoordinate"] as String))
     compileOnly(fg.deobf("curse.maven:forgeendertech-244844:8554308"))
     runtimeOnly(fg.deobf("curse.maven:forgeendertech-244844:8554308"))
@@ -390,14 +393,14 @@ dependencies {
     // Match the full pack's JarJar winner in the explicit native fixture, preserving old SDK coverage.
     implementation(fg.deobf("com.tterrag.registrate:Registrate:MC1.20-$registrateFixtureVersion"))
     runtimeOnly(fg.deobf("maven.modrinth:create-sifting:1.20.1-1.8.6-6.0.6"))
-    compileOnly(fg.deobf("curse.maven:the-deep-void-982999:8507128"))
-    runtimeOnly(fg.deobf("curse.maven:the-deep-void-982999:8507128"))
-    testImplementation(fg.deobf("curse.maven:the-deep-void-982999:8507128"))
+    compileOnly(fg.deobf("curse.maven:the-deep-void-982999:10193940"))
+    runtimeOnly(fg.deobf("curse.maven:the-deep-void-982999:10193940"))
+    testImplementation(fg.deobf("curse.maven:the-deep-void-982999:10193940"))
     compileOnly(fg.deobf("curse.maven:hyle-609850:7736352"))
     compileOnly(fg.deobf("curse.maven:thirst-was-taken-679270:6660408"))
-    compileOnly(fg.deobf("curse.maven:cold-sweat-506194:7893262"))
-    runtimeOnly(fg.deobf("curse.maven:cold-sweat-506194:7893262"))
-    compileOnly(fg.deobf("curse.maven:pollution-of-the-realms-269973:8554528"))
+    compileOnly(fg.deobf("curse.maven:cold-sweat-506194:9391559"))
+    runtimeOnly(fg.deobf("curse.maven:cold-sweat-506194:9391559"))
+    compileOnly(fg.deobf("curse.maven:pollution-of-the-realms-269973:9919400"))
     compileOnly(fg.deobf("curse.maven:little-logistics-570050:4799459"))
     runtimeOnly(fg.deobf("curse.maven:little-logistics-570050:4799459"))
     compileOnly(fg.deobf("curse.maven:weather-storms-tornadoes-237746:5244118"))
@@ -410,12 +413,14 @@ dependencies {
     compileOnly(fg.deobf("curse.maven:creativecore-257814:7649757"))
     compileOnly(fg.deobf("curse.maven:ambientsounds-254284:7550220"))
     compileOnly(fg.deobf("curse.maven:oculus-581495:6020952"))
-    compileOnly(fg.deobf("curse.maven:sophisticated-core-618298:7916595"))
-    compileOnly(fg.deobf("curse.maven:sophisticated-storage-619320:7973265"))
-    compileOnly(fg.deobf("curse.maven:sophisticated-backpacks-422301:7916619"))
+    compileOnly(fg.deobf("curse.maven:sophisticated-core-618298:10158083"))
+    compileOnly(fg.deobf("curse.maven:sophisticated-storage-619320:10219308"))
+    compileOnly(fg.deobf("curse.maven:sophisticated-backpacks-422301:10219307"))
     compileOnly(fg.deobf("curse.maven:curios-api-309927:6418456"))
-    compileOnly(fg.deobf("curse.maven:mantle-74924:7563777"))
-    compileOnly(fg.deobf("curse.maven:tinkers-construct-74072:7449219"))
+    compileOnly(fg.deobf("curse.maven:mantle-74924:9446748"))
+    val tcon = "curse.maven:tinkers-construct-74072:8944121"
+    add(tconNativePins.name, tcon)
+    compileOnly(fg.deobf(tcon))
     compileOnly(fg.deobf("curse.maven:polymorph-388800:6450982"))
     compileOnly(fg.deobf("curse.maven:architectury-api-419699:5137938"))
     compileOnly(fg.deobf("curse.maven:epic-fight-mod-405076:8049910"))
@@ -425,23 +430,22 @@ dependencies {
     compileOnly(fg.deobf("maven.modrinth:weapons-of-miracles:nf0AyjKh"))
     runtimeOnly(fg.deobf("maven.modrinth:weapons-of-miracles:nf0AyjKh"))
     testImplementation(fg.deobf("maven.modrinth:weapons-of-miracles:nf0AyjKh"))
-    compileOnly(fg.deobf("curse.maven:parcool-482378:7760589"))
-    add(parCoolNativePins.name, "curse.maven:parcool-482378:7760589")
-    add(epicParCoolNativePins.name, "curse.maven:epic-parcool-1259252:6870242")
+    compileOnly(fg.deobf("curse.maven:parcool-482378:9415747"))
+    add(parCoolNativePins.name, "curse.maven:parcool-482378:9415747")
     compileOnly(fg.deobf("curse.maven:sleeping-overhaul-2-887716:6471182"))
-    compileOnly(fg.deobf("curse.maven:distant-horizons-508933:7375280"))
-    testImplementation(fg.deobf("curse.maven:distant-horizons-508933:7375280"))
-    compileOnly(fg.deobf("curse.maven:structure-generation-improver-1473087:8102460"))
-    compileOnly(fg.deobf("curse.maven:yungs-better-caves-340583:8686226"))
+    compileOnly(fg.deobf("curse.maven:distant-horizons-508933:10154159"))
+    testImplementation(fg.deobf("curse.maven:distant-horizons-508933:10154159"))
+    add(sgiNativePins.name, "curse.maven:structure-generation-improver-1473087:9681427")
+    compileOnly(fg.deobf("curse.maven:yungs-better-caves-340583:10245873"))
     compileOnly(fg.deobf("curse.maven:fallout-wastelands-431248:7127023"))
     compileOnly(fg.deobf("curse.maven:untamed-wilds-au-naturel-1399279:7441092"))
     compileOnly(fg.deobf("curse.maven:the-twilight-forest-227639:5468648"))
     compileOnly(fg.deobf("curse.maven:explosion-overhaul-a-new-level-of-destruction-1296203:7659431"))
     compileOnly(fg.deobf("curse.maven:valkyrien-skies-258371:7906689"))
-    compileOnly(fg.deobf("curse.maven:timeless-and-classics-zero-1028108:8141310"))
+    compileOnly(fg.deobf("curse.maven:timeless-and-classics-zero-1028108:10115732"))
     runtimeOnly(fg.deobf("curse.maven:sleeping-overhaul-2-887716:6471182"))
     runtimeOnly(fg.deobf("curse.maven:yungs-api-421850:5769971"))
-    runtimeOnly(fg.deobf("curse.maven:yungs-better-caves-340583:8686226"))
+    runtimeOnly(fg.deobf("curse.maven:yungs-better-caves-340583:10245873"))
     compileOnly(fg.deobf("curse.maven:patchouli-306770:7731017"))
     compileOnly("org.valkyrienskies.core:api:1.1.0+cf208d8b56")
     runtimeOnly(fg.deobf("curse.maven:thirst-was-taken-679270:6660408"))
@@ -452,20 +456,20 @@ dependencies {
         runtimeOnly(fg.deobf("curse.maven:ars-nouveau-401955:6688854"))
     }
     runtimeOnly(fg.deobf("curse.maven:architectury-api-419699:5137938"))
-    runtimeOnly(fg.deobf("curse.maven:mantle-74924:7563777"))
-    runtimeOnly(fg.deobf("curse.maven:tinkers-construct-74072:7449219"))
+    runtimeOnly(fg.deobf("curse.maven:mantle-74924:9446748"))
+    runtimeOnly(fg.deobf("curse.maven:tinkers-construct-74072:8944121"))
     runtimeOnly(fg.deobf("curse.maven:polymorph-388800:6450982"))
     runtimeOnly(fg.deobf("curse.maven:geckolib-388172:7553267"))
-    runtimeOnly(fg.deobf("curse.maven:sophisticated-core-618298:7916595"))
-    runtimeOnly(fg.deobf("curse.maven:sophisticated-storage-619320:7973265"))
-    runtimeOnly(fg.deobf("curse.maven:sophisticated-backpacks-422301:7916619"))
-    runtimeOnly(fg.deobf("curse.maven:farmers-delight-398521:8007609"))
+    runtimeOnly(fg.deobf("curse.maven:sophisticated-core-618298:10158083"))
+    runtimeOnly(fg.deobf("curse.maven:sophisticated-storage-619320:10219308"))
+    runtimeOnly(fg.deobf("curse.maven:sophisticated-backpacks-422301:10219307"))
+    runtimeOnly(fg.deobf("curse.maven:farmers-delight-398521:8765179"))
     runtimeOnly(fg.deobf("curse.maven:farmers-respite-551453:5543547"))
     runtimeOnly(fg.deobf("curse.maven:brewin-and-chewin-637808:6237884"))
     runtimeOnly(fg.deobf("curse.maven:patchouli-306770:7731017"))
-    compileOnly(fg.deobf("com.ferreusveritas.dynamictrees:DynamicTrees-1.20.1:1.4.10"))
-    runtimeOnly(fg.deobf("com.ferreusveritas.dynamictrees:DynamicTrees-1.20.1:1.4.10"))
-    testImplementation(fg.deobf("com.ferreusveritas.dynamictrees:DynamicTrees-1.20.1:1.4.10"))
+    compileOnly(fg.deobf("com.ferreusveritas.dynamictrees:DynamicTrees-1.20.1:1.4.11"))
+    runtimeOnly(fg.deobf("com.ferreusveritas.dynamictrees:DynamicTrees-1.20.1:1.4.11"))
+    testImplementation(fg.deobf("com.ferreusveritas.dynamictrees:DynamicTrees-1.20.1:1.4.11"))
     compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:$mixinExtrasVersion")!!)
     implementation(jarJar("io.github.llamalad7:mixinextras-forge:[$mixinExtrasVersion,0.5.5)")!!)
     testImplementation("io.github.llamalad7:mixinextras-common:$mixinExtrasVersion")
@@ -478,14 +482,14 @@ dependencies {
     testImplementation("com.github.bawnorton.mixinsquared:mixinsquared-common:$mixinSquaredVersion")
     // The pinned optional village listener is exercised only in source-native fixtures.
     if (!providers.gradleProperty("withoutGeneticAnimalsFixture").map(String::toBooleanStrict).getOrElse(false)) {
-        add(nativeFixture.runtimeOnlyConfigurationName, fg.deobf("curse.maven:genetic-animals-313213:6134040"))
+        add(nativeFixture.runtimeOnlyConfigurationName, fg.deobf("curse.maven:genetic-animals-313213:9708517"))
     }
     // Pure scalar-ledger tests reuse its actual nonshipping source output; no Native engine starts.
     testImplementation(files(nativeFixture.output))
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
     testImplementation("com.google.code.gson:gson:2.10.1")
-    testImplementation(fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:7307654"))
-    testImplementation(fg.deobf("curse.maven:blood-magic-224791:7956981"))
+    testImplementation(fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:8411196"))
+    testImplementation(fg.deobf("curse.maven:blood-magic-224791:8516586"))
     testImplementation(fg.deobf("curse.maven:ars-nouveau-401955:6688854"))
     // Pretty Pipes embeds this exact graph API via JarJar; compile-only avoids a second runtime copy.
     compileOnly("org.jgrapht:jgrapht-core:1.5.2")
@@ -521,6 +525,17 @@ tasks.withType<Jar>().matching { it.name == "sourcesJar" }.configureEach {
     from(choppingMixins.allSource, caravanMixins.allSource, urnMixins.allSource, chunkIoMixins.allSource)
 }
 
+// On a clean JarJar-only build, MixinGradle can discover the refmaps but miss
+// the AP's separate @Shadow field mappings. Wire both producers explicitly.
+tasks.withType<net.minecraftforge.gradle.userdev.tasks.RenameJarInPlace>().configureEach {
+    if (name != "reobfJarJar") return@configureEach
+    for (source in listOf(caravanMixins, choppingMixins)) {
+        val compile = source.compileJavaTaskName
+        dependsOn(compile)
+        extraMappings.from(layout.buildDirectory.file("tmp/$compile/$compile-mappings.tsrg"))
+    }
+}
+
 val stageRuntimeJar by tasks.registering(Copy::class) {
     group = "build"
     description = "Stages the reobfuscated runtime jar into build/libs using the canonical release filename."
@@ -531,6 +546,20 @@ val stageRuntimeJar by tasks.registering(Copy::class) {
     from(layout.buildDirectory.file("reobfJarJar/output.jar"))
     into(layout.buildDirectory.dir("libs"))
     rename { "${base.archivesName.get()}-$version.jar" }
+    doLast {
+        ZipFile(destinationDir.resolve("${base.archivesName.get()}-$version.jar")).use { zip ->
+            for ((name, required) in mapOf(
+                "caravan/SinglePoolElementMixin" to setOf("f_210411_"),
+                "minecraft/ChoppingProgressMixin" to setOf("f_105189_", "f_105193_")
+            )) {
+                val type = ClassNode()
+                val entry = zip.getEntry("com/bettercontent/bettercompatfixes/mixin/$name.class")
+                    ?: error("Missing runtime mixin: $name")
+                zip.getInputStream(entry).use { org.objectweb.asm.ClassReader(it).accept(type, 0) }
+                check(type.fields.map { it.name }.containsAll(required)) { "Missing runtime shadow mappings: $name $required" }
+            }
+        }
+    }
 }
 
 tasks.named("assemble") {
@@ -628,13 +657,13 @@ tasks.matching { it.name == "runGameTestServer" }.configureEach {
         check(curiosPresent != backpackWithoutCurios) { "Native Curios profile classpath does not match the requested presence/absence" }
         check(configurations.runtimeClasspath.get().files.any { file ->
             file.isFile && file.extension == "jar" && ZipFile(file).use { zip ->
-                zip.getEntry("net/mcreator/thedeepvoid/procedures/IfPlayerFallsInVoidProcedure.class") != null &&
+                zip.getEntry("net/sombrius/thedeepvoid/procedures/IfPlayerFallsInVoidProcedure.class") != null &&
                     zip.getEntry("META-INF/mods.toml")?.let { entry ->
                         zip.getInputStream(entry).use { it.readBytes() }.toString(Charsets.UTF_8)
-                            .contains("version=\"1.98.1\"")
+                            .contains("version=\"1.99.6\"")
                     } == true
             }
-        }) { "Required pinned Deep Void 1.98.1 native GameTest fixture is missing" }
+        }) { "Required pinned Deep Void 1.99.6 native GameTest fixture is missing" }
     }
 }
 
@@ -738,7 +767,7 @@ val verifyRuntimeDispenserAlias by tasks.registering {
 
 val verifyRuntimeSprintBridge by tasks.registering {
     group = "verification"
-    description = "Requires the physical-arrow ParCool dodge bridge without replacing vanilla sprint."
+    description = "Require native ParCool movement and unmodified vanilla sprint in the staged JAR."
     dependsOn(stageRuntimeJar)
     doLast {
         val runtimeJar = layout.buildDirectory.file("libs/${base.archivesName.get()}-$version.jar").get().asFile
@@ -749,25 +778,26 @@ val verifyRuntimeSprintBridge by tasks.registering {
             }
             for (obsolete in listOf(
                 "client/ParCoolDirectionalDodgeClient.class",
-                "client/VanillaDoubleTapSprintSuppressor.class"
+                "client/VanillaDoubleTapSprintSuppressor.class",
+                "client/ArrowDoubleTapDodgeClient.class",
+                "client/ArrowDodgeAnimationInputs.class",
+                "client/DodgeKeyConflictPolicy.class",
+                "client/DirectionalDoubleTapTracker.class"
             )) {
                 check(zip.getEntry("com/bettercontent/bettercompatfixes/$obsolete") == null) {
                     "Runtime JAR still contains obsolete directional double-tap code $obsolete: $runtimeJar"
                 }
             }
-            for (required in listOf("client/ArrowDoubleTapDodgeClient.class", "client/DirectionalDoubleTapTracker.class")) {
-                check(zip.getEntry("com/bettercontent/bettercompatfixes/$required") != null) {
-                    "Runtime JAR is missing physical-arrow dodge code $required: $runtimeJar"
-                }
-            }
-            check(zip.getEntry(
-                "com/bettercontent/bettercompatfixes/mixin/parcool/DodgeMixin.class") != null) {
-                "Runtime JAR is missing the ParCool native double-tap suppression mixin: $runtimeJar"
-            }
+            check(zip.entries().asSequence().none {
+                it.name.contains("/mixin/parcool/") || it.name.contains("/mixin/epicfight/EpicParCool")
+            }) { "Runtime JAR still contains ParCool movement overrides: $runtimeJar" }
 
             val mixinConfig = zip.getEntry("better_compat_fixes.mixins.json")
                 ?: throw GradleException("Runtime JAR is missing its mixin configuration: $runtimeJar")
             val mixins = zip.getInputStream(mixinConfig).use { it.readBytes() }.toString(Charsets.UTF_8)
+            check(!mixins.contains("parcool", ignoreCase = true)) {
+                "Runtime mixin configuration still overrides ParCool: $runtimeJar"
+            }
             check(!mixins.contains("LocalPlayerSprintMixin")) {
                 "Runtime mixin configuration still enables the obsolete LocalPlayer sprint injector: $runtimeJar"
             }
@@ -1084,7 +1114,8 @@ val verifyRuntimeDeepVoidFallBoundary by tasks.registering {
             bytecode("com/bettercontent/bettercompatfixes/compat/DeepVoidFallBoundary.class")
             val placement = bytecode("com/bettercontent/bettercompatfixes/mixin/deepvoid/CultTemplePlacementProcedureMixin.class")
             check(placement.contains("CultTemplePlacementProcedure") && placement.contains("Double;doubleValue()D")
-                    && placement.contains("lambda\$execute\$0") && placement.contains("lambda\$execute\$1")
+                    && placement.contains("execute(Lnet/minecraftforge/eventbus/api/Event;Lnet/minecraft/world/level/LevelAccessor;)V")
+                    && !placement.contains("lambda\$execute\$")
                     && placement.contains("m_141937_") && placement.contains("require") && placement.contains("allow")) {
                 "Deep Void template/floor opening correction must survive production reobfuscation"
             }
@@ -1124,7 +1155,7 @@ val verifyPneumaticNativePins by tasks.registering {
     description = "Reproducibly fetch and hash-verify Pretty Pipes and PNCR native fixtures."
     doLast {
         val pins = mapOf("4769646" to "8e69a3719b89e67b0d26792d7ce0d77fbfaf02e4",
-                "7307654" to "cbe2d3c5df7c2770ac59eb6f02489d8917627c03")
+                "8411196" to "5cd378106dacafe24e6a8d6d0096ac2c6a0a4d0f")
         val files = pneumaticNativePins.resolve()
         check(files.size == pins.size)
         pins.forEach { (id, expected) ->
@@ -1137,25 +1168,26 @@ val verifyPneumaticNativePins by tasks.registering {
 }
 tasks.test {
     dependsOn(verifyPneumaticNativePins, verifyRuntimeDispenserAlias)
-    inputs.files(clientReloadNativePins, dhDepthNativePins, markerRenderNativePins, parCoolNativePins, epicParCoolNativePins, quarkSortNativePins, backpackEquipmentNativePins,
-        starcatcherNativePins, aetherRenderNativePins, colonyEmiNativePins, authoredStarcatcherFillet,
+    inputs.files(clientReloadNativePins, dhDepthNativePins, markerRenderNativePins, sgiNativePins, tconNativePins, parCoolNativePins, quarkSortNativePins, backpackEquipmentNativePins,
+        starcatcherNativePins, aetherRenderNativePins, colonyEmiNativePins,
         file("src/nativeFixture/resources/data/minecraft/tags/blocks/needs_diamond_tool.json"), authoredRespiteOverrides.values)
     dependsOn(tasks.named(nativeFixture.classesTaskName))
     doFirst {
         val colonyEmiNatives = colonyEmiNativePins.resolve()
-        for ((key, id) in mapOf("emi" to "8081375", "jei" to "9394360", "bees" to "8277762")) {
+        for ((key, id) in mapOf("emi" to "8081375", "jei" to "9882487", "bees" to "8277762")) {
             systemProperty("bc.colonyEmi.$key", colonyEmiNatives.single { it.name.contains(id) }.absolutePath)
         }
+        systemProperty("bc.sgi.native", sgiNativePins.singleFile.absolutePath)
+        systemProperty("bc.tcon.native", tconNativePins.singleFile.absolutePath)
         systemProperty("bc.parcool.native", parCoolNativePins.resolve().single().absolutePath)
-        systemProperty("bc.epicparcool.native", epicParCoolNativePins.resolve().single().absolutePath)
         systemProperty("bc.aetherRender.native", aetherRenderNativePins.resolve().single().absolutePath)
         systemProperty("bc.starcatcher.native", starcatcherNativePins.resolve().single().absolutePath)
         val backpackNatives = backpackEquipmentNativePins.resolve()
-        for (id in listOf("6418456", "7916619")) {
+        for (id in listOf("6418456", "10219307")) {
             systemProperty("bc.backpackEquipment.$id", backpackNatives.single { it.name.contains(id) }.absolutePath)
         }
         val quarkNatives = quarkSortNativePins.resolve()
-        for (id in listOf("6427817", "7335229", "7916595", "6418456")) {
+        for (id in listOf("6427817", "7335229", "10158083", "6418456")) {
             systemProperty("bc.quarkSort.$id", quarkNatives.single { it.name.contains(id) }.absolutePath)
         }
         val markerNatives = markerRenderNativePins.resolve()
@@ -1167,13 +1199,14 @@ tasks.test {
         systemProperty("bc.clientReload.tinkercompat", reloadNatives.single { it.name.contains("8684759") }.absolutePath)
         val natives = dhDepthNativePins.resolve()
         systemProperty("bc.dhDepth.oculus", natives.single { it.name.contains("6020952") }.absolutePath)
-        systemProperty("bc.dhDepth.dh", natives.single { it.name.contains("7375280") }.absolutePath)
+        systemProperty("bc.dhDepth.dh", reloadNatives.single { it.name.contains("7375280") }.absolutePath)
+        systemProperty("bc.dhDepth.dh3", natives.single { it.name.contains("10154159") }.absolutePath)
     }
 }
 val verifySpoilageNativePins by tasks.registering {
     group = "verification"
     doLast {
-        val pins = mapOf("7291067" to "962fdb760409d6d71cbf079235f1ca94e3863a22",
+        val pins = mapOf("9695363" to "f751c96d858698ddf944cdf45badd0065ddf7e8d",
             "5128632" to "fe8feeed94c9cd7354c4a075ad81fc6f5e0a0d2c")
         // Starcatcher's SHA-256 is additionally checked by StarcatcherNativeFixtureTest.
         for (native in heatNativePins.resolve()) {
@@ -1316,10 +1349,13 @@ val verifyRuntimeChoppingSpoilage by tasks.registering {
                 "Source-only authored disabled-recipe fixture leaked into production"
             }
             for (entry in listOf("compat/ChoppingParticles", "compat/ChoppingProgress", "compat/SpoilageReuse",
-                    "compat/StarcatcherSpoilage", "mixin/minecraft/ChoppingProgressMixin", "mixin/minecraft/ChoppingHitEffectsMixin")) {
+                    "mixin/minecraft/ChoppingProgressMixin", "mixin/minecraft/ChoppingHitEffectsMixin")) {
                 check(zip.getEntry("com/bettercontent/bettercompatfixes/$entry.class") != null)
             }
-            check(zip.getEntry("data/starcatcher/tags/items/baits.json") != null)
+            check(zip.entries().asSequence().none {
+                it.name.startsWith("data/starcatcher/") || it.name.contains("/rodline/") ||
+                    it.name.endsWith("/StarcatcherSpoilage.class")
+            }) { "Retired Starcatcher hooks or overrides remain" }
         }
     }
 }

@@ -42,9 +42,9 @@ class DynamicTreesBranchHardnessPolicyTest {
         assertTrue(mixin.contains("getDestroySpeed(level, pos)"));
         assertTrue(config.contains("\"dynamictrees.BranchHardnessMixin\""));
         assertTrue(plugin.contains("if (DYNAMIC_TREES_BRANCH_HARDNESS_MIXIN.equals(mixinClassName))"));
-        assertTrue(plugin.contains("return hasVersion(mods, \"dynamictrees\", \"1.20.1-1.4.10\")"));
+        assertTrue(plugin.contains("return hasVersion(mods, \"dynamictrees\", \"1.20.1-1.4.11\")"));
         assertTrue(commonConfig.contains(".define(\"speciesHardness\", true)"));
-        assertTrue(pinnedMod.contains("filename = \"DynamicTrees-1.20.1-1.4.10.jar\""));
-        assertTrue(pinnedMod.contains("hash = \"6fdd23dfdbdf0fa88c468b1cae6a2dbefa019923\""));
+        assertTrue(pinnedMod.contains("filename = \"DynamicTrees-1.20.1-1.4.11.jar\""));
+        assertTrue(pinnedMod.contains("hash = \"54b922ba139e914484b47ddfb21d83ab91c5f376\""));
     }
 }

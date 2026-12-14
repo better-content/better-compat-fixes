@@ -24,7 +24,7 @@ final class TreasureUrnContractTest {
     }
     @Test void optionalAbsenceIsInertButPresentUnreviewedVersionOrClassPairFails() throws Exception {
         assertFalse(TreasureUrnCompatibility.checkVersion(false, null));
-        assertTrue(TreasureUrnCompatibility.checkVersion(true, "1.20-3.1.43"));
+        assertTrue(TreasureUrnCompatibility.checkVersion(true, "1.20-3.1.45"));
         for (String version : new String[]{null, "", "1.20-3.1.42", "1.20-3.1.44"})
             assertThrows(IllegalStateException.class, () -> TreasureUrnCompatibility.checkVersion(true, version));
         List<List<String>> pairs = new ArrayList<>();

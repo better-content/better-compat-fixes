@@ -8,7 +8,13 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.ZipFile;
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 
 final class TconCompatResourceTest {
     @Test
@@ -28,13 +34,41 @@ final class TconCompatResourceTest {
         String build = Files.readString(Path.of("build.gradle.kts"));
         String modsToml = Files.readString(Path.of("src/main/resources/META-INF/mods.toml"));
 
-        assertTrue(build.contains("curse.maven:mantle-74924:7563777"));
-        assertTrue(build.contains("curse.maven:tinkers-construct-74072:7449219"));
+        assertTrue(build.contains("curse.maven:mantle-74924:9446748"));
+        assertTrue(build.contains("curse.maven:tinkers-construct-74072:8944121"));
         assertTrue(build.contains("curse.maven:polymorph-388800:6450982"));
         assertTrue(modsToml.contains("modId=\"tconstruct\""));
-        assertTrue(modsToml.contains("versionRange=\"[3.11.2.166,3.12)\""));
+        assertTrue(modsToml.contains("versionRange=\"[3.12.1.231,3.13)\""));
         assertTrue(modsToml.contains("modId=\"polymorph\""));
         assertTrue(modsToml.contains("versionRange=\"[0.49.10,0.50)\""));
+    }
+
+    @Test
+    void dietCacheGuardsBothVariantReadersAndTheActualInvalidator() throws IOException {
+        ClassNode cache = new ClassNode();
+        try (var jar = new ZipFile(System.getProperty("bc.tcon.native"))) {
+            var entry = jar.getEntry("slimeknights/tconstruct/library/recipe/material/MaterialRecipeCache.class");
+            new ClassReader(jar.getInputStream(entry)).accept(cache, ClassReader.SKIP_DEBUG);
+        }
+        String mixin = Files.readString(Path.of("src/main/java/com/bettercontent/bettercompatfixes/"
+                + "mixin/tconstruct/MaterialRecipeCacheDietMixin.java"));
+        for (String reader : new String[]{"getAllVariants", "getHiddenVariants"}) {
+            assertTrue(cache.methods.stream().anyMatch(m -> m.name.equals(reader) && m.desc.equals("()Ljava/util/List;")));
+            assertTrue(mixin.contains("\"" + reader + "\""));
+        }
+        int clears = 0;
+        for (var method : cache.methods) {
+            for (var op : method.instructions) {
+                if (op instanceof FieldInsnNode field && field.getOpcode() == Opcodes.GETSTATIC
+                        && field.owner.equals(cache.name) && field.name.equals("KNOWN_VARIANTS")
+                        && op.getNext() instanceof MethodInsnNode call && call.name.equals("clear")) {
+                    assertEquals("()V", method.desc);
+                    assertTrue(mixin.contains("\"" + method.name + method.desc + "\""));
+                    clears++;
+                }
+            }
+        }
+        assertEquals(1, clears);
     }
 
     @Test

@@ -1,20 +1,15 @@
 package com.bettercontent.bettercompatfixes.learning;
 
-import com.alrex.parcool.api.unstable.action.ParCoolActionEvent;
-import java.util.Map;
+import com.alrex.parcool.api.action.ParCoolActionEvent;
+import java.util.Set;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /** Emits learning evidence only after ParCool has accepted and started a configured custom action. */
 public final class ParCoolControlLearning {
-    private static final Map<String, String> QUALIFYING_ACTIONS = Map.of(
-            "Dodge", "parcool:dodge",
-            "FastRun", "parcool:fast_run",
-            "ClingToCliff", "parcool:cling_to_cliff",
-            "Vault", "parcool:vault",
-            "RideZipline", "parcool:ride_zipline",
-            "HangDown", "parcool:hang_down",
-            "WallSlide", "parcool:wall_slide");
+    private static final Set<String> QUALIFYING_ACTIONS = Set.of(
+            "parcool:dodge", "parcool:fast_run", "parcool:hang_on", "parcool:vault",
+            "parcool:ride_zipline", "parcool:hang_down", "parcool:slide_down");
 
     private ParCoolControlLearning() {
     }
@@ -24,8 +19,8 @@ public final class ParCoolControlLearning {
         if (!(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
-        final String actionId = QUALIFYING_ACTIONS.get(event.getAction().getClass().getSimpleName());
-        if (actionId != null) {
+        final String actionId = event.getAction().getEntry().id().toString();
+        if (QUALIFYING_ACTIONS.contains(actionId)) {
             CustomControlEpisodes.record(player, actionId);
         }
     }

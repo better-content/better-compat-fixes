@@ -26,14 +26,10 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             + "WearableItemLayerMixin";
     private static final String EPIC_FIGHT_ATTACK_POV_MIXIN = EPIC_FIGHT_MIXIN_PREFIX
             + "LocalPlayerAttackPovMixin";
-    private static final String EPIC_PARCOOL_LEDGE_CAMERA_MIXIN = EPIC_FIGHT_MIXIN_PREFIX
-            + "EpicParCoolLedgeCameraMixin";
     private static final String FALLOUT_WASTELANDS_MIXIN_PREFIX =
             "com.bettercontent.bettercompatfixes.mixin.falloutwastelands.";
     private static final String TWILIGHT_FOREST_MIXIN_PREFIX =
             "com.bettercontent.bettercompatfixes.mixin.twilightforest.";
-    private static final String PARCOOL_MIXIN_PREFIX =
-            "com.bettercontent.bettercompatfixes.mixin.parcool.";
     private static final String ALI_MIXIN_PREFIX =
             "com.bettercontent.bettercompatfixes.mixin.ali.";
     private static final String APOTHEOSIS_MIXIN_PREFIX =
@@ -54,8 +50,6 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             "com.bettercontent.bettercompatfixes.mixin.adpother.littlelogistics.";
     private static final String ADPOTHER_MIXIN_PREFIX =
             "com.bettercontent.bettercompatfixes.mixin.adpother.";
-    private static final String SODIUM_DYNAMIC_LIGHTS_MIXIN_PREFIX =
-            "com.bettercontent.bettercompatfixes.mixin.sodiumdynamiclights.";
     private static final String VALKYRIEN_SKIES_MIXIN_PREFIX =
             "com.bettercontent.bettercompatfixes.mixin.valkyrienskies.";
     private static final String JSON_THINGS_MIXIN_PREFIX =
@@ -82,10 +76,6 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             + "ChunkDriverMixin";
     private static final String POLLUTION_MIXIN_PREFIX =
             "com.bettercontent.bettercompatfixes.mixin.pollution.";
-    private static final String SGI_MIXIN_PREFIX =
-            "com.bettercontent.bettercompatfixes.mixin.sgi.";
-    private static final String DISTANT_HORIZONS_MIXIN_PREFIX =
-            "com.bettercontent.bettercompatfixes.mixin.distanthorizons.";
     private static final String SOPHISTICATED_STORAGE_MIXIN_PREFIX =
             "com.bettercontent.bettercompatfixes.mixin.sophisticatedstorage.";
     private static final String SOPHISTICATED_BACKPACKS_MIXIN_PREFIX =
@@ -119,15 +109,8 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(final String targetClassName, final String mixinClassName) {
         final LoadingModList mods = FMLLoader.getLoadingModList();
-        if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.rodline.")) {
-            return hasVersion(mods, "epicfight", "20.14.17")
-                    && hasVersion(mods, "starcatcher", "2.2.1-FORGE-1.20.1");
-        }
         if (mixinClassName.endsWith(".minecraft.ChunkMapRecipientLevelMixin")) {
             return hasMods(mods, "c2me");
-        }
-        if (mixinClassName.endsWith(".chunksfadein.LodMaskTextureMixin")) {
-            return hasVersion(mods, "chunksfadein", "3.0.20-1.20");
         }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.caravan.")) {
             if (!hasMods(mods, "born_in_chaos_v1")) return false;
@@ -138,7 +121,7 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
         }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.emi.JemiRecipeSlot")) {
             return hasVersion(mods, "emi", "1.1.24+1.20.1+forge")
-                    && hasVersion(mods, "jei", "15.74.0.234");
+                    && hasVersion(mods, "jei", "15.75.0.244");
         }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.emi.")) {
             if (!hasMods(mods, "emi")) return false;
@@ -151,10 +134,10 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasMods(mods, "tconstruct");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.tconstruct.ButcherKnifeSuccessfulCutWearMixin")) {
-            return hasVersion(mods, "tconstruct", "3.11.2.166");
+            return hasVersion(mods, "tconstruct", "3.12.1.231");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.tconstruct.MaterialRecipeCacheDietMixin")) {
-            return hasVersion(mods, "tconstruct", "3.11.2.166")
+            return hasVersion(mods, "tconstruct", "3.12.1.231")
                     && hasVersion(mods, "diet", "2.1.1+1.20.1");
         }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.aetherepicfight.")) {
@@ -188,15 +171,15 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasVersion(mods, "wom", "2.0.171");
         }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.deepvoid.")) {
-            return hasVersion(mods, "the_deep_void", "1.98.1");
+            return hasVersion(mods, "the_deep_void", "1.99.6");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.backpackequipment.PlayerMixin")
                 || mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.backpackequipment.BackpackItemMixin")) {
-            return hasVersion(mods, "sophisticatedbackpacks", "3.24.35.1675");
+            return hasVersion(mods, "sophisticatedbackpacks", "3.26.27.2293");
         }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.backpackequipment.")) {
             return hasVersion(mods, "curios", "5.14.1+1.20.1")
-                    && hasVersion(mods, "sophisticatedbackpacks", "3.24.35.1675");
+                    && hasVersion(mods, "sophisticatedbackpacks", "3.26.27.2293");
         }
         if (mixinClassName.startsWith(CURIOS_MIXIN_PREFIX)) {
             return hasMods(mods, "curios");
@@ -220,7 +203,7 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasMods(mods, "pneumaticcraft", "tconstruct");
         }
         if (mixinClassName.startsWith(BETTER_CAVES_MIXIN_PREFIX)) {
-            return hasVersion(mods, "bettercaves", "1.20.1-Forge-2.0.6");
+            return hasVersion(mods, "bettercaves", "1.20.1-Forge-2.0.10");
         }
         if (CRAFTING_STATION_POLYMORPH_MIXIN.equals(mixinClassName)) {
             return mods != null
@@ -237,13 +220,6 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
                     && mods.getModFileById("epicfight") != null
                     && mods.getModFileById("controlify") != null;
         }
-        if (EPIC_PARCOOL_LEDGE_CAMERA_MIXIN.equals(mixinClassName)
-                || (EPIC_FIGHT_MIXIN_PREFIX + "EpicParCoolDodgeKeyConflictMixin").equals(mixinClassName)
-                || (EPIC_FIGHT_MIXIN_PREFIX + "EpicParCoolFastRunStowMixin").equals(mixinClassName)) {
-            return hasVersion(mods, "epicfight", "20.14.17")
-                    && hasVersion(mods, "epicparcool", "20.12.0.1")
-                    && hasVersion(mods, "parcool", "3.4.3.3");
-        }
         if (EPIC_FIGHT_FIRST_PERSON_RENDERER_MIXIN.equals(mixinClassName)
                 || EPIC_FIGHT_FIRST_PERSON_ARMOR_MIXIN.equals(mixinClassName)
                 || EPIC_FIGHT_ATTACK_POV_MIXIN.equals(mixinClassName)
@@ -257,9 +233,6 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasVersion(mods, "twilightforest", "4.3.2508")
                     && mods != null
                     && mods.getModFileById("c2me") != null;
-        }
-        if (mixinClassName.startsWith(PARCOOL_MIXIN_PREFIX)) {
-            return hasVersion(mods, "parcool", "3.4.3.3");
         }
         if (mixinClassName.startsWith(EPIC_FIGHT_MIXIN_PREFIX)) {
             return mods != null && mods.getModFileById("epicfight") != null;
@@ -283,18 +256,15 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return mods != null && mods.getModFileById("complicated_bees") != null;
         }
         if (mixinClassName.startsWith(ADPOTHER_COLD_SWEAT_MIXIN_PREFIX)) {
-            return hasVersion(mods, "adpother", "8.1.49.0")
-                    && hasVersion(mods, "cold_sweat", "2.4");
+            return hasVersion(mods, "adpother", "8.1.54.0")
+                    && hasVersion(mods, "cold_sweat", "2.4.5");
         }
         if (mixinClassName.startsWith(ADPOTHER_LITTLE_LOGISTICS_MIXIN_PREFIX)) {
-            return hasVersion(mods, "adpother", "8.1.49.0")
+            return hasVersion(mods, "adpother", "8.1.54.0")
                     && hasVersion(mods, "littlelogistics", "1.20.1.2");
         }
         if (mixinClassName.startsWith(ADPOTHER_MIXIN_PREFIX)) {
-            return hasVersion(mods, "adpother", "8.1.49.0");
-        }
-        if (mixinClassName.startsWith(SODIUM_DYNAMIC_LIGHTS_MIXIN_PREFIX)) {
-            return hasVersion(mods, "sodiumdynamiclights", "1.0.9");
+            return hasVersion(mods, "adpother", "8.1.54.0");
         }
         if (mixinClassName.startsWith(VALKYRIEN_SKIES_MIXIN_PREFIX)) {
             return hasVersion(mods, "valkyrienskies", "2.4.11");
@@ -302,25 +272,29 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith(JSON_THINGS_MIXIN_PREFIX)) {
             return hasVersion(mods, "jsonthings", "0.9.13");
         }
-                        if (mixinClassName.startsWith(THIRST_MIXIN_PREFIX)) {
+        if (mixinClassName.equals(THIRST_MIXIN_PREFIX + "ColdSweatWaterMixin")
+                || mixinClassName.equals(THIRST_MIXIN_PREFIX + "ColdSweatPurityMixin")) {
+            return hasVersion(mods, "cold_sweat", "2.4.5") && hasVersion(mods, "thirst", "1.20.1-1.4.0");
+        }
+        if (mixinClassName.startsWith(THIRST_MIXIN_PREFIX)) {
             return hasVersion(mods, "thirst", "1.20.1-1.4.0");
         }
                 if (mixinClassName.startsWith(KUBEJS_MIXIN_PREFIX)) {
             return hasVersion(mods, "kubejs", "2001.6.5-build.16");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.dynamictrees.BeeNestGenFeatureMixin")) {
-            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.10") && hasVersion(mods, "complicated_bees", "1.20.1-3.4.6");
+            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.11") && hasVersion(mods, "complicated_bees", "1.20.1-3.4.6");
         }
         if (DYNAMIC_TREES_POISSON_MIXIN.equals(mixinClassName)
                 || mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.dynamictrees.JoCodeRootySoilAdmissionMixin")) {
-            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.10");
+            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.11");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.dynamictrees.FellingBranchMixin")
                 || mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.dynamictrees.FellingItemStackMixin")) {
-            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.10");
+            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.11");
         }
         if (DYNAMIC_TREES_BRANCH_HARDNESS_MIXIN.equals(mixinClassName)) {
-            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.10");
+            return hasVersion(mods, "dynamictrees", "1.20.1-1.4.11");
         }
         if (mixinClassName.startsWith(DTAETHER_MIXIN_PREFIX)) {
             return hasVersion(mods, "dtaether", "1.20.1-1.3.3");
@@ -343,15 +317,9 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith(POLLUTION_MIXIN_PREFIX)) {
             return mods != null && mods.getModFileById("adpother") != null;
         }
-        if (mixinClassName.startsWith(SGI_MIXIN_PREFIX)) {
-            return hasVersion(mods, "structure_generation_improver", "1.0.0");
-        }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.oculus.DHCompatInternalMixin")) {
             return hasVersion(mods, "oculus", "1.8.0")
-                    && hasVersion(mods, "distanthorizons", "2.4.5-b");
-        }
-        if (mixinClassName.startsWith(DISTANT_HORIZONS_MIXIN_PREFIX)) {
-            return hasVersion(mods, "distanthorizons", "2.4.5-b");
+                    && hasVersion(mods, "distanthorizons", "3.4.1");
         }
         if (mixinClassName.startsWith(SOPHISTICATED_STORAGE_MIXIN_PREFIX)) {
             return mods != null && mods.getModFileById("sophisticatedstorage") != null;
@@ -360,8 +328,8 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasVersion(mods, "malum", "1.20.1-1.6.7");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.sophisticatedbackpacks.SpectatorWornMagnetMixin")) {
-            return hasVersion(mods, "sophisticatedcore", "1.3.21.1676")
-                    && hasVersion(mods, "sophisticatedbackpacks", "3.24.35.1675");
+            return hasVersion(mods, "sophisticatedcore", "1.5.47.2523")
+                    && hasVersion(mods, "sophisticatedbackpacks", "3.26.27.2293");
         }
         if (mixinClassName.startsWith(SOPHISTICATED_BACKPACKS_MIXIN_PREFIX)) {
             return mods != null && mods.getModFileById("sophisticatedbackpacks") != null;
@@ -370,7 +338,7 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasVersion(mods, "sleepingoverhaul", "2.1.0-Forge-1.20.1");
         }
         if (mixinClassName.startsWith(TACZ_MIXIN_PREFIX)) {
-            return hasVersion(mods, "tacz", "1.20.1-1.1.8-hotfix");
+            return hasVersion(mods, "tacz", "1.2.0-hotfix2");
         }
         return true;
     }

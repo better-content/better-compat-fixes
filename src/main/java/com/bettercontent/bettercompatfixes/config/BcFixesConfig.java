@@ -22,9 +22,7 @@ public final class BcFixesConfig {
     public static final ForgeConfigSpec.BooleanValue EXPLOSION_OVERHAUL_AUTO_ACCEPT_SCAN_PROMPTS;
     public static final ForgeConfigSpec.BooleanValue EXPLOSION_OVERHAUL_CLAMP_CONCUSSION_DURATION;
     public static final ForgeConfigSpec.IntValue EXPLOSION_OVERHAUL_MAX_CONCUSSION_DURATION_SECONDS;
-    public static final ForgeConfigSpec.BooleanValue SGI_RERUN_HYLE_AFTER_SURFACE_CONFORM;
     public static final ForgeConfigSpec.BooleanValue LOST_CITIES_SERIALIZE_DH_C2ME_FEATURE_PLACEMENT;
-    public static final ForgeConfigSpec.BooleanValue LOST_CITIES_CANCEL_STALE_DH_CLIENT_REQUESTS;
     public static final ForgeConfigSpec.BooleanValue TWILIGHT_FOREST_SERIALIZE_C2ME_MAZE_PLACEMENT;
     public static final ForgeConfigSpec.BooleanValue THE_FLESH_THAT_HATES_DISABLE_PROXIMITY_MUSIC;
     public static final ForgeConfigSpec.BooleanValue WEATHER2_DISABLE_FOG_OVERRIDE_WITH_SHADERS;
@@ -254,15 +252,6 @@ public final class BcFixesConfig {
                 .define("blockVanillaZombiesAndSkeletons", true);
         builder.pop();
 
-        builder.push("structureGenerationImprover");
-        SGI_RERUN_HYLE_AFTER_SURFACE_CONFORM = builder
-                .comment(
-                        "Translates Structure Generation Improver's vanilla rock writes to the nearby Hyle/Unearthed stone palette.",
-                        "SGI writes new vanilla terrain after normal biome decoration, which means Hyle/Unearthed has already run and cannot replace those blocks.",
-                        "The legacy key name is retained for compatibility; this now replaces writes directly without rerunning Hyle or scanning the full chunk.")
-                .define("rerunHyleAfterSurfaceConform", true);
-        builder.pop();
-
         builder.push("lostCities");
         LOST_CITIES_SERIALIZE_DH_C2ME_FEATURE_PLACEMENT = builder
                 .comment(
@@ -271,12 +260,6 @@ public final class BcFixesConfig {
                         "The legacy key name is retained for config compatibility; Distant Horizons is not required.",
                         "Disable only when diagnosing Lost Cities/C2ME compatibility behavior.")
                 .define("serializeDhC2meFeaturePlacement", true);
-        LOST_CITIES_CANCEL_STALE_DH_CLIENT_REQUESTS = builder
-                .comment(
-                        "Cancels stale Distant Horizons client full-data requests rejected during Lost Cities dimension switches.",
-                        "Distant Horizons 2.4.5 can complete these rejected requests as failed results with a null Throwable, then log a NullPointerException in onWorldGenTaskComplete.",
-                        "This does not disable DH generation; it drops only the already-rejected client request future.")
-                .define("cancelStaleDhClientRequests", true);
         builder.pop();
 
         builder.push("twilightForest");
@@ -442,24 +425,10 @@ public final class BcFixesConfig {
         return VEGETATION_DECORATIVE_TRAMPLE_CHANCE.get();
     }
 
-    public static boolean sgiRerunHyleAfterSurfaceConform() {
-        return SGI_RERUN_HYLE_AFTER_SURFACE_CONFORM.get()
-                && isLoaded("structure_generation_improver")
-                && isLoaded("hyle")
-                && isLoaded("unearthed");
-    }
-
     public static boolean lostCitiesSerializeDhC2meFeaturePlacement() {
         return LostCitiesC2meDhSerialization.dependenciesAvailable(
                 LOST_CITIES_SERIALIZE_DH_C2ME_FEATURE_PLACEMENT.get(),
                 BcFixesConfig::isLoaded);
-    }
-
-    public static boolean lostCitiesCancelStaleDhClientRequests() {
-        return LOST_CITIES_CANCEL_STALE_DH_CLIENT_REQUESTS.get()
-                && isLoaded("lostcities")
-                && isLoaded("distanthorizons")
-                && isLoaded("c2me");
     }
 
     public static boolean twilightForestSerializeC2meMazePlacement() {

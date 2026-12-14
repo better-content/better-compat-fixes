@@ -23,12 +23,12 @@ v2 = importlib.util.module_from_spec(loader)
 loader.loader.exec_module(v2)
 FFAPI_RAW = '9b140af437581d32e5ee17d20f8fe882000e6a34cba85c152ae5bccc9570cc03'
 FFAPI_FINAL = '429b25aaa42c88393cafca04c0e2b9ecfcfc277e14fc3fb86045877144541742'
-MOONLIGHT_RAW = '007c05ae799417ca7aa26669c5d97be9dface5b6fc27aca4ca8031cafe4ddd6e'
+MOONLIGHT_RAW = 'b8488c5004906c8d16f764dd121eaf1c01c7ef614a3f8d6b029f05c9bbcd7754'
 MAPPING = '84e2278aeeabd496194dbe2fa08031be58bad277d7e3aee036b79d9222d8cbc7'
 TOOL = '3de0f0899c060b6f5aa79d4d9d79063ca9029cfefa19e792cb222782f754184d'
 OUTPUTS = {
     'ffapi-native': '447b9e285717e66e95924e190a13f5a2079b969af70ed4c6577d40cad9423351',
-    'moonlight-native': 'ec130f96cb65ce97d600880127322656021bd5c6e60a976de9eb9403e5f3d5a3',
+    'moonlight-native': 'd00185506837a1e094a78f4522671c335816e5235f2a7e30fb9081a04b4f5d59',
     'base': 'ccfa049091ce36c8ba4fab642c5c7291f4eb7729afed65a43ec1bebd999550a9',
     'interaction': 'bc2e6f06e8791cc98fce43408427d6a5125645c75abb153abdcfa009c3ba458c',
     'resource': '254113f0d62b8b953abe3a20f053060a61ad21c480304442b80275a2389e82de',
@@ -174,7 +174,7 @@ def _prepare(root, tool, mapping, ffapi, moonlight, attempt):
     v2.digest_matches(corrected, FFAPI_FINAL)
     write_new(attempt / 'ffapi-production-resource-corrected.jar', corrected)
     moon = original(moonlight if moonlight is not None else moon_cache if moon_cache.exists() else None,
-                    MOONLIGHT_RAW, 'https://mediafilez.forgecdn.net/files/8261/419/moonlight-1.20-2.16.34-forge.jar',
+                    MOONLIGHT_RAW, 'https://mediafilez.forgecdn.net/files/9493/250/moonlight-1.20-2.16.39-forge.jar',
                     attempt, 'moonlight-original.jar')
     install(attempt / 'moonlight-original.jar', moon_cache, moon)
     existing = {}

@@ -6,7 +6,7 @@ import json
 import subprocess
 import zipfile
 
-RAW_SHA = '6132fc23a2fe1da0ca57439b35526ee9a1a8d898397ff8e61b2d08fb951cdf6a'
+RAW_SHA = '120608f1a43a63701ba24f42f3d3fe2baa9e846b22d2483a5c5b3614c4e3bdca'
 URN = 'net/mehvahdjukaar/supplementaries/common/block/blocks/UrnBlock'
 TILE = 'net/mehvahdjukaar/supplementaries/common/block/tiles/UrnBlockTile'
 RAW_CLASSES = {URN: 'b088bcc23b678abdfb479c3c33ab9e0d4d3fae2f46c81eb111cd4f4ee10653c7',

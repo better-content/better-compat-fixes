@@ -1,20 +1,20 @@
 {
   "void-raw": {
-    "sha256": "018c80220b13abba85ddeba05a7d4850e2b989d9a14d6f008d65e2e94000f375",
+    "sha256": "6ed7d9bf62418adff5a829ab6df474ea62d51432842f1babc2889da6616faf2e",
     "classes": {
-      "net.mcreator.thedeepvoid.world.features.StructureFeature": "83842ba9623e4e6b6e5d4900916802369d6479a866ab0ada20874f975d16bda5",
-      "net.mcreator.thedeepvoid.block.OldBoneBlockBlock": "84bc325b94f9fc4a3b467db816a6c347f1fde1c4214ef716b26871b4b6a4ff45",
-      "net.mcreator.thedeepvoid.block.BlockOfBoneMarrowBlock": "ee16f3121c97bc07863d30361eae24f302cb829af1438e7a2efee082b502f287",
-      "net.mcreator.thedeepvoid.block.RottenGrowthBlock": "c7f29eeb0763cbccb97d6179f5c0338b9a0d84bca9c8f980cb9fcfa29ec91a87"
+      "net.sombrius.thedeepvoid.world.features.StructureFeature": "914038e24098e6d8dd4a0e878abafc248a84bb0da6bcf429c374677a668a66a8",
+      "net.sombrius.thedeepvoid.block.OldBoneBlockBlock": "152f311777009c4dfe5ce6dfa5f95f7d4828424d5cab226ef15be00ce4ee5c76",
+      "net.sombrius.thedeepvoid.block.BlockOfBoneMarrowBlock": "a0fcdc70f6eca506353aaf10db47ce36f44842b9eee3803f109278ec21b0f6c9",
+      "net.sombrius.thedeepvoid.block.RottenGrowthBlock": "d603c568a6b2eba855c28d6bfc4f8021e4c0262af27298414411ebfc64c5e870"
     }
   },
   "void-mapped": {
-    "sha256": "b1ffa6b38e1828dfbbb343d6ee073b7f5b0e205223819145535cf504ed61255c",
+    "sha256": "6f5d731efedbb1500c4b1a7e5cdd381bbab4d2ee7c3c1d2ee6e0f255a41b48ec",
     "classes": {
-      "net.mcreator.thedeepvoid.world.features.StructureFeature": "b1ecb1ac1f8dbf3105a6eca4da42f939662a50f4c16d3555f4d4a10dfba2c5d1",
-      "net.mcreator.thedeepvoid.block.OldBoneBlockBlock": "c7cd73df09834fa7c7ff7575bdcf82fc15d570e46b1fd053b35ec4c54a66f580",
-      "net.mcreator.thedeepvoid.block.BlockOfBoneMarrowBlock": "9b281d3c54deb571ab048334eaac692df776a9438a663b5be14d48cd4dcba208",
-      "net.mcreator.thedeepvoid.block.RottenGrowthBlock": "ffacc91654e7eb5c3d3105094710da0b60d8482e3524cf6440ffc00eb9823b56"
+      "net.sombrius.thedeepvoid.world.features.StructureFeature": "91d9a677c6fffb481c9975a0fab000249869599f1715a580f0ede42a0616f4a6",
+      "net.sombrius.thedeepvoid.block.OldBoneBlockBlock": "88ceac6448fad4bdb04826dced548d4f5cf07c12379b6558992e02ab098f9aad",
+      "net.sombrius.thedeepvoid.block.BlockOfBoneMarrowBlock": "eecb9d107f601541e411a5dcacb75e411341062ce3c99df659777d7efb19b001",
+      "net.sombrius.thedeepvoid.block.RottenGrowthBlock": "adc69aba38e7b6ac2c966cf9e62c25d845df6118118a11ec5fe22179c1d8efc0"
     }
   },
   "sdk": {

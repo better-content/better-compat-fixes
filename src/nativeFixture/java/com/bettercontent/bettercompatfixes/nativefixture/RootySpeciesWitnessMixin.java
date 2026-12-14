@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
-/** Actual DT1.4.10 method/LVT/lambda observation, never a soil repair or WARN suppression. */
+/** Actual DT1.4.11 method/LVT/lambda observation, never a soil repair or WARN suppression. */
 @Mixin(value = Species.class, remap = false)
 public abstract class RootySpeciesWitnessMixin {
     @WrapMethod(method = "placeRootyDirtBlock(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;I)Z",

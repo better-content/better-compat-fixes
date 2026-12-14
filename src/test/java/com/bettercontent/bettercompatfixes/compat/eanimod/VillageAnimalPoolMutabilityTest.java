@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class VillageAnimalPoolMutabilityTest {
     @Test void onlyTheReviewedOptionalProviderVersionIsAdmitted() {
-        assertTrue(VillageAnimalPoolMutability.applies("0.11.12"));
-        for (String other : new String[]{null, "", "0.11.11", "0.11.13", "0.11.12-unreviewed"})
+        assertTrue(VillageAnimalPoolMutability.applies("0.11.16"));
+        for (String other : new String[]{null, "", "0.11.11", "0.11.17", "0.11.16-unreviewed"})
             assertFalse(VillageAnimalPoolMutability.applies(other));
     }
     @Test void immutableCopyRetainsOrderIdentityAndMultiplicityWithoutMutatingInput() {

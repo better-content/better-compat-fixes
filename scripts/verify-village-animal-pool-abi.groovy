@@ -13,7 +13,7 @@ def sha = { byte[] bytes -> MessageDigest.getInstance('SHA-256').digest(bytes).e
 def pool = 'net/minecraft/world/level/levelgen/structure/pools/StructureTemplatePool'
 new ZipFile(args[1]).withCloseable { zip ->
     byte[] bytes = zip.getInputStream(zip.getEntry('mokiyoki/enhancedanimals/GeneticAnimals.class')).bytes
-    assert sha(bytes) == 'c970a1c91f29b99017e85ab7d853d78fd1df376af48740aa103ae830a69b97ee': 'Unreviewed upstream village listener'
+    assert sha(bytes) == 'cdf7265a6e92b8206d29241e61d691200d28342d144eeda021e58ea4ee8d1bca': 'Unreviewed upstream village listener'
     def valid = { node ->
         def method = node.methods.find { it.name == 'addAnimalsToVillages' && it.desc == '(Lnet/minecraftforge/event/server/ServerAboutToStartEvent;)V' }
         method != null && method.instructions.iterator().findAll {

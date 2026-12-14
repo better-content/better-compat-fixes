@@ -109,7 +109,7 @@ class DynamicTreesFellingNativeContractTest {
             assertTrue(plugin.contains("dynamictrees." + name));
             assertTrue(mixins.contains("dynamictrees." + name));
         }
-        assertTrue(plugin.contains("hasVersion(mods, \"dynamictrees\", \"1.20.1-1.4.10\")"));
+        assertTrue(plugin.contains("hasVersion(mods, \"dynamictrees\", \"1.20.1-1.4.11\")"));
         assertTrue(stack.contains("\"mineBlock\", \"m_41686_\""));
         assertTrue(stack.contains("\"hurtAndBreak\", \"m_41622_\""));
         assertTrue(stack.contains("ToolActions.AXE_DIG"));

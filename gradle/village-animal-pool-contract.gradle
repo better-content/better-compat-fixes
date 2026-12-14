@@ -2,7 +2,7 @@
 def geneticRaw = configurations.create('geneticAnimalsVillageRawAbi') {
     canBeResolved = true; canBeConsumed = false; transitive = false
 }
-dependencies.add(geneticRaw.name, 'curse.maven:genetic-animals-313213:6134040')
+dependencies.add(geneticRaw.name, 'curse.maven:genetic-animals-313213:9708517')
 def villageContract = tasks.register('verifyVillageAnimalPoolAbi', JavaExec) {
     group = 'verification'
     dependsOn('stageRuntimeJar')

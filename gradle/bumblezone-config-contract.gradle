@@ -2,7 +2,7 @@
 def bumblezoneConfigRaw = configurations.create('bumblezoneConfigRawAbi') {
     canBeResolved = true; canBeConsumed = false; transitive = false
 }
-dependencies.add(bumblezoneConfigRaw.name, 'curse.maven:the-bumblezone-362479:8548194')
+dependencies.add(bumblezoneConfigRaw.name, 'curse.maven:the-bumblezone-362479:9914082')
 def bumblezoneConfigContract = tasks.register('verifyBumblezoneConfigAbi', JavaExec) {
     group = 'verification'
     dependsOn('stageRuntimeJar')

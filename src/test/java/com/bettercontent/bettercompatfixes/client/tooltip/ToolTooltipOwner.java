@@ -13,7 +13,7 @@ public final class ToolTooltipOwner {
     private static final ThreadLocal<ItemStack> ACTIVE = new ThreadLocal<>();
     private ToolTooltipOwner() {}
     public static boolean owns(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && supported("tconstruct", "3.11.2.166")
+        return stack != null && !stack.isEmpty() && supported("tconstruct", "3.12.1.231")
                 && NativeTypes.assembled(stack);
     }
     private static final class NativeTypes {

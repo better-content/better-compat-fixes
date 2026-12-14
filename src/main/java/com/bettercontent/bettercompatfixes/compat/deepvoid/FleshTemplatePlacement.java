@@ -1,7 +1,7 @@
 package com.bettercontent.bettercompatfixes.compat.deepvoid;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import net.mcreator.thedeepvoid.block.*;
+import net.sombrius.thedeepvoid.block.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;

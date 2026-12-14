@@ -37,8 +37,8 @@ final class BetterCavesCarvingResourceTest {
                 "src/main/java/com/bettercontent/bettercompatfixes/compat/plugin/BetterContentMixinPlugin.java"));
         final String manifest = Files.readString(Path.of("src/main/resources/META-INF/mods.toml"));
 
-        assertTrue(plugin.contains("hasVersion(mods, \"bettercaves\", \"1.20.1-Forge-2.0.6\")"));
+        assertTrue(plugin.contains("hasVersion(mods, \"bettercaves\", \"1.20.1-Forge-2.0.10\")"));
         assertTrue(manifest.contains("modId=\"bettercaves\"")
-                && manifest.contains("versionRange=\"[1.20.1-Forge-2.0.6]\""));
+                && manifest.contains("versionRange=\"[1.20.1-Forge-2.0.10]\""));
     }
 }

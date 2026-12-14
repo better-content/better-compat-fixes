@@ -15,7 +15,12 @@ final class ParCoolControlLearningResourceTest {
     void usesTheAuthoritativeServerStartBoundaryAndPersistentEpisode() throws IOException {
         final String source = Files.readString(SOURCE_ROOT.resolve("learning/ParCoolControlLearning.java"));
         final String episodes = Files.readString(SOURCE_ROOT.resolve("learning/CustomControlEpisodes.java"));
+        assertTrue(source.contains("com.alrex.parcool.api.action.ParCoolActionEvent"));
         assertTrue(source.contains("ParCoolActionEvent.Start.Post"));
+        assertTrue(source.contains("event.getAction().getEntry().id()"));
+        for (String id : new String[]{"dodge", "fast_run", "hang_on", "vault", "ride_zipline", "hang_down", "slide_down"}) {
+            assertTrue(source.contains("\"parcool:" + id + "\""), id);
+        }
         assertTrue(source.contains("instanceof ServerPlayer"));
         assertTrue(episodes.contains("Player.PERSISTED_NBT_TAG"));
         assertTrue(episodes.contains("CustomControlEpisodeEvent.Kind.FIRST_ACCEPTED"));

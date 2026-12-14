@@ -35,7 +35,7 @@ public final class BumblezoneManualReload {
             for (Path part = path; part != null; part = part.getParent())
                 if (Files.isSymbolicLink(part)) throw new IllegalArgumentException("Symlink manual config path");
             if (path.getParent() == null || !path.getParent().getFileName().toString().equals("the_bumblezone") ||
-                !BumblezoneAtomicConfig.applies("7.13.4+1.20.1-forge", "the_bumblezone/" + path.getFileName()))
+                !BumblezoneAtomicConfig.applies("7.20.1+1.20.1-forge", "the_bumblezone/" + path.getFileName()))
                 throw new IllegalStateException("Unreviewed manual config path");
             watch(file);
             return file;

@@ -5,7 +5,7 @@ public final class TreasureUrnCompatibility {
     private TreasureUrnCompatibility() { }
     public static boolean checkVersion(boolean present, String version) {
         if (!present) return false;
-        if (!"1.20-3.1.43".equals(version)) throw new IllegalStateException("Treasure urn compatibility requires Supplementaries 1.20-3.1.43");
+        if (!"1.20-3.1.45".equals(version)) throw new IllegalStateException("Treasure urn compatibility requires Supplementaries 1.20-3.1.45");
         return true;
     }
     public static void checkClasses(String urn, String tile) {

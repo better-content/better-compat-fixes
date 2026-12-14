@@ -7,11 +7,11 @@ import java.util.zip.ZipFile
 // descriptors in afterEvaluate. A bounded pinned raw download is staged independently;
 // the normal compile-only dependency remains an unchanged upstream SDK coordinate.
 def originalRoot = new File(gradle.gradleUserHomeDir, 'bettercontent-local-sdk/fuel-adpother-originals-v1')
-def originalJar = new File(originalRoot, 'AdPother-1.20.1-8.1.49.0-build.2294.jar')
+def originalJar = new File(originalRoot, 'AdPother-1.20.1-8.1.54.0-build.2396.jar')
 def sdkRoot = new File(gradle.gradleUserHomeDir, 'bettercontent-local-sdk/fuel-adpother-v2')
-def coordinate = 'bettercontent.fuel.fixture:adpother:8.1.49.0-bc-runtime.2'
-def expected = '8d01d3db3f30d5ecce66cb44a75b79cd684c34f35127573c17c1ddc9ebaa979f'
-def relative = 'bettercontent/fuel/fixture/adpother/8.1.49.0-bc-runtime.2/adpother-8.1.49.0-bc-runtime.2.jar'
+def coordinate = 'bettercontent.fuel.fixture:adpother:8.1.54.0-bc-runtime.2'
+def expected = 'ea94d08221cd64ebed3e28f7968c531dcf8cae380934f1a459f35c9ca659cded'
+def relative = 'bettercontent/fuel/fixture/adpother/8.1.54.0-bc-runtime.2/adpother-8.1.54.0-bc-runtime.2.jar'
 // Install content filters before any dependency resolution: exclusiveContent updates
 // other repositories too, and Gradle freezes each descriptor after first use.
 // Create on RepositoryHandler, not inside ExclusiveContentRepositorySpec's Factory closure.
@@ -24,7 +24,7 @@ repositories.exclusiveContent {
     forRepositories(localRepository)
     // Reserve the raw coordinate only. FG serves derived *_mapped_* versions from its own
     // synthetic repository; group-wide exclusivity would incorrectly block those artifacts.
-    filter { includeVersion('bettercontent.fuel.fixture', 'adpother', '8.1.49.0-bc-runtime.2') }
+    filter { includeVersion('bettercontent.fuel.fixture', 'adpother', '8.1.54.0-bc-runtime.2') }
 }
 // Intentional configuration-time closure: the artifact must already exist when FG first
 // resolves this new coordinate. This bounded Python stage neither builds nor qualifies providers.

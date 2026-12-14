@@ -19,7 +19,7 @@ public final class BumblezoneConfigMixinPlugin implements IMixinConfigPlugin {
         if (loading == null) throw new IllegalStateException("Bumblezone config gate lacks loading mod metadata");
         var file = loading.getModFileById("the_bumblezone");
         return file != null && file.getMods().stream().anyMatch(mod -> mod.getModId().equals("the_bumblezone") &&
-            mod.getVersion().toString().equals("7.13.4+1.20.1-forge"));
+            mod.getVersion().toString().equals("7.20.1+1.20.1-forge"));
     }
     @Override public void acceptTargets(Set<String> mine, Set<String> others) {}
     @Override public List<String> getMixins() { return null; }

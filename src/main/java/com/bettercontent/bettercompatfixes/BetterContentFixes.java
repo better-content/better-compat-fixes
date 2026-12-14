@@ -109,7 +109,7 @@ public final class BetterContentFixes {
             event.register(com.bettercontent.bettercompatfixes.gametest.PrettyPipesPneumaticGameTests.class);
         }
         if (ModList.get().getModContainerById("the_deep_void")
-                .filter(mod -> mod.getModInfo().getVersion().toString().equals("1.98.1")).isPresent()) {
+                .filter(mod -> mod.getModInfo().getVersion().toString().equals("1.99.6")).isPresent()) {
             event.register(com.bettercontent.bettercompatfixes.gametest.DeepVoidFallBoundaryGameTests.class);
             event.register(com.bettercontent.bettercompatfixes.gametest.DeepVoidEntranceGameTests.class);
         }

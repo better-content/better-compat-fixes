@@ -2,11 +2,10 @@ package com.bettercontent.bettercompatfixes.compat;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.ComposterBlock;
-import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Optional integrations; no hard dependency on Industrial Heat or Starcatcher. */
+/** Optional compost integration; no hard dependency on Industrial Heat. */
 public final class SpoilageReuse {
     private SpoilageReuse() {}
 
@@ -20,7 +19,6 @@ public final class SpoilageReuse {
             if (ForgeRegistries.ITEMS.containsKey(produce)) {
                 registerProduce(ForgeRegistries.ITEMS.getValue(produce));
             }
-            if (ModList.get().isLoaded("starcatcher")) StarcatcherSpoilage.register();
         });
     }
 }

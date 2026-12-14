@@ -78,7 +78,7 @@ class NativeSortContractTest {
         }
     }
     @Test void nativeSophisticatedSortHandlerIsIndependentAndUntouched() throws Exception {
-        try (var zip = new ZipFile(pin("7916595", "5d5af8ec2db0ca4f8f1ae6c623da5c8176648746").toFile())) {
+        try (var zip = new ZipFile(pin("10158083", "2c3febca1b152c49f842c4ee4a4be33f9afd3e83").toFile())) {
             var client = type(zip, "net/p3pp3rf1y/sophisticatedcore/client/ClientEventHandler");
             assertTrue(calls(method(client, "handleGuiMouseKeyPress"), client.name, "tryCallSort"));
             assertTrue(calls(method(client, "tryCallSort"),

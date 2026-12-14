@@ -5,8 +5,8 @@ def rawSoil = configurations.create('rootySoilRawAbi') {
 def mappedSoil = configurations.create('rootySoilMappedAbi') {
     canBeResolved = true; canBeConsumed = false; transitive = false
 }
-dependencies.add(rawSoil.name, 'curse.maven:dynamic-trees-252818:7502488')
-dependencies.add(mappedSoil.name, fg.deobf('curse.maven:dynamic-trees-252818:7502488'))
+dependencies.add(rawSoil.name, 'curse.maven:dynamic-trees-252818:8227003')
+dependencies.add(mappedSoil.name, fg.deobf('curse.maven:dynamic-trees-252818:8227003'))
 def check = tasks.register('verifyRootySoilAdmission', JavaExec) {
     group = 'verification'
     dependsOn('classes')

@@ -85,7 +85,7 @@ class ColonyEmiNativeContractTest {
     @Test void jemiShimsCoverThePinnedJeiSlotViewAbiOnBothClientAdapters() throws Exception {
         var resources = getClass().getClassLoader();
         try (var emi = pin("emi", "ea320200878e4a49196760234a22da763671520a");
-             var jei = pin("jei", "1ae408badfe8b57417f465a06fc4d03215dba993");
+             var jei = pin("jei", "b937806f542099faf1b8df9b88ab425158a55183");
              var config = new InputStreamReader(resources.getResourceAsStream("better_compat_fixes.mixins.json"),
                      java.nio.charset.StandardCharsets.UTF_8)) {
             var slotView = type(jei, "mezz/jei/api/gui/ingredient/IRecipeSlotView");

@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import slimeknights.tconstruct.library.tools.context.ToolHarvestContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-/** Pinned TCon 3.11.2.166: adjust native instant-break or shears damage only after a real cut.
+/** Pinned TCon 3.12.1.231: adjust native instant-break or shears damage only after a real cut.
  * Ordinary ItemStack.mineBlock follows successful vanilla removal; the AoE owner invokes
  * damageAnimated only when its own removeBlock returned true. Keep all native modifier hooks. */
 @Pseudo
