@@ -157,7 +157,7 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasVersion(mods, "prettypipes", "1.15.0") && hasMods(mods, "pneumaticcraft");
         }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.forgeendertech.")) {
-            return hasVersion(mods, "forgeendertech", "11.1.10.2");
+            return hasVersion(mods, "forgeendertech", "11.1.12.0");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.weather2.CoroUtilCompatibilityMixin")) {
             return hasVersion(mods, "weather2", "1.20.1-2.8.3")

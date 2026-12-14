@@ -46,7 +46,7 @@ def writerContract = { ClassNode n ->
 }
 new ZipFile(args[1]).withCloseable { raw ->
     byte[] bytes = entry(raw, 'com/telepathicgrunt/the_bumblezone/configs/forge/BzConfigHandler.class')
-    def pinned = { byte[] candidate -> assert sha(candidate) == '7055df824f0a9af3221846c3189bfa1b1a7e23f5209b33c6a5b11476dc9d1fcf' }
+    def pinned = { byte[] candidate -> assert sha(candidate) == 'dd1141c70d41e930c9859f32c68de7bb9c3122cd67b1cbca907678389758f8d8' }
     pinned(bytes); upstream(node(bytes))
     byte[] changed = Arrays.copyOf(bytes, bytes.length); changed[changed.length - 1] = (byte)(changed[changed.length - 1] ^ 1); rejected { pinned(changed) }
     for (String removed : ['registerConfig','autoreload','build','load','setConfig']) {

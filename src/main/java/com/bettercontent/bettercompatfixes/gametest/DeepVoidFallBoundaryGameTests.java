@@ -83,10 +83,10 @@ public final class DeepVoidFallBoundaryGameTests {
     }
 
     @GameTest(templateNamespace = BetterContentFixes.MOD_ID, template = "empty", batch = "deep_void_placement", timeoutTicks = 200)
-    public static void nativeHoleTemplatesAndDelayedOpeningsUseExtendedBottom(final GameTestHelper helper) {
-        final var level = helper.getLevel().getServer().getLevel(net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.DIMENSION,
-                new net.minecraft.resources.ResourceLocation(BetterContentFixes.MOD_ID, "deep_void_placement_test")));
+    public static void nativeHoleTemplatesAndInlineOpeningsUseExtendedBottom(final GameTestHelper helper) {
+        // 1.99.6 requires the real Overworld key. The isolated native fixture
+        // supplies an extended Overworld dimension type; never alter a live save.
+        final var level = helper.getLevel().getServer().overworld();
         helper.assertTrue(level != null && level.getMinBuildHeight() == -128, "Missing extended-bottom fixture");
         final var spec = DeepVoidConfigConfiguration.SPEC;
         final var originalConfig = net.minecraftforge.fml.config.ConfigTracker.INSTANCE.configSets().values()
@@ -132,7 +132,9 @@ public final class DeepVoidFallBoundaryGameTests {
                 helper.assertTrue(!variables.CultTemplePlaced, "Disabled gamerule must retain native guard");
                 level.getGameRules().getRule(net.sombrius.thedeepvoid.init.TheDeepVoidModGameRules.SPAWN_HOLE_STRUCTURE)
                         .set(true, level.getServer());
+                level.setBlock(anchor.above(), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
                 net.sombrius.thedeepvoid.procedures.CultTemplePlacementProcedure.execute(level);
+                helper.assertTrue(level.getBlockState(anchor.above()).isAir(), "Inline opening at bottom+1, old=" + old);
                 helper.assertTrue(variables.CultTemplePlaced && level.getBlockState(sample.pos()).equals(sample.state()),
                         "Native template must place at -128, old=" + old);
                 level.setBlock(sample.pos(), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
@@ -140,21 +142,9 @@ public final class DeepVoidFallBoundaryGameTests {
                 helper.assertTrue(level.getBlockState(sample.pos()).is(net.minecraft.world.level.block.Blocks.BARRIER),
                         "Existing placement flag must prevent replacement");
             }
-            // Both native one-tick callbacks read the height again: keep the fixture config until they run.
-            level.setBlock(new BlockPos(-8, -127, -8), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
-            level.setBlock(new BlockPos(-12, -127, -12), net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState(), 3);
-            helper.runAfterDelay(3, () -> {
-                try {
-                    helper.assertTrue(level.getBlockState(new BlockPos(-8, -127, -8)).isAir(), "Old delayed opening at bottom+1");
-                    helper.assertTrue(level.getBlockState(new BlockPos(-12, -127, -12)).isAir(), "New delayed opening at bottom+1");
-                    helper.succeed();
-                } finally {
-                    restore.run();
-                }
-            });
-        } catch (Throwable failure) {
+            helper.succeed();
+        } finally {
             restore.run();
-            throw failure;
         }
     }
 

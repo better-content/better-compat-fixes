@@ -1,4 +1,4 @@
-package com.bettercontent.bettercompatfixes.mixin.distanthorizons;
+package com.bettercontent.bettercompatfixes.historical.distanthorizons;
 
 import com.bettercontent.bettercompatfixes.compat.DhTintParentContext;
 import com.seibel.distanthorizons.core.wrapperInterfaces.world.IClientLevelWrapper;

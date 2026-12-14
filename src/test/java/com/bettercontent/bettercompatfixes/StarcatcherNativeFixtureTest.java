@@ -15,7 +15,8 @@ class StarcatcherNativeFixtureTest {
     }
 
     @Test void unusedDeepVoidGeneratorsAreExplicitlyIsolatedWithoutChangingNativeTypes() throws Exception {
-        for (String name : new String[]{"deep_void", "the_pit"}) {
+        assertFalse(Files.exists(Path.of("build/resources/nativeFixture/data/the_deep_void/dimension/the_pit.json")));
+        for (String name : new String[]{"deep_void", "endless_abyss"}) {
             String path = "data/the_deep_void/dimension/" + name + ".json";
             var fixture = JsonParser.parseString(Files.readString(Path.of("build/resources/nativeFixture/" + path))).getAsJsonObject();
             assertEquals("the_deep_void:" + name, fixture.get("type").getAsString());

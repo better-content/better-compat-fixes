@@ -15,6 +15,8 @@ MODULE = Path(__file__).with_name('build_upstream_runtime_overrides_v2.py')
 loader = importlib.util.spec_from_file_location('fuel_sdk_v2', MODULE)
 v2 = importlib.util.module_from_spec(loader)
 loader.loader.exec_module(v2)
+# The current fuel SDK follows the pack; the v3 builder still verifies its immutable v2 parent.
+FUEL_SPEC = v2.SPEC.with_name('fuel-sdk-adpother-v2.json')
 
 COORDINATE = 'bettercontent.fuel.fixture:adpother:8.1.54.0-bc-runtime.2'
 RELATIVE = Path('bettercontent/fuel/fixture/adpother/8.1.54.0-bc-runtime.2/adpother-8.1.54.0-bc-runtime.2.jar')
@@ -33,7 +35,7 @@ def fresh_file(path, data):
         os.fsync(stream.fileno())
 
 
-def corrected(original, spec_path=v2.SPEC):
+def corrected(original, spec_path=FUEL_SPEC):
     spec = v2.load_spec(spec_path)
     matches = [a for a in spec['artifacts'] if a['input'] == INPUT]
     v2.require(len(matches) == 1, 'exact AdPother artifact required')
@@ -56,7 +58,7 @@ def corrected(original, spec_path=v2.SPEC):
     return revised, resources
 
 
-def prepare(original_path, root, spec_path=v2.SPEC):
+def prepare(original_path, root, spec_path=FUEL_SPEC):
     original_path, root = v2.regular_path(original_path), v2.regular_path(root)
     v2.require(root != original_path and root not in original_path.parents, 'SDK root overlaps original')
     root.mkdir(parents=True, exist_ok=True)
@@ -105,7 +107,7 @@ def pinned_original(root):
     destination = v2.regular_path(root / INPUT)
     if not destination.exists():
         attempt = Path(tempfile.mkdtemp(prefix='download-', dir=root))
-        artifact = v2.load_spec()['artifacts'][-1]
+        artifact = v2.load_spec(FUEL_SPEC)['artifacts'][-1]
         v2.require(artifact['input'] == INPUT and artifact['sha256'] == INPUT_SHA256
                    and artifact['sha1'] == INPUT_SHA1, 'pinned raw SDK identity drift')
         url = v2.urlparse(artifact['url'])

@@ -1,4 +1,4 @@
-package com.bettercontent.bettercompatfixes.mixin.iceandfire;
+package com.bettercontent.bettercompatfixes.compat;
 
 import static com.bettercontent.bettercompatfixes.compat.GorgonTemplePlacement.ownsBlock;
 import static org.junit.jupiter.api.Assertions.*;

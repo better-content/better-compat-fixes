@@ -1,6 +1,6 @@
 package com.bettercontent.bettercompatfixes.compat;
 
-import com.bettercontent.bettercompatfixes.mixin.distanthorizons.TintGetterOverrideMixin;
+import com.bettercontent.bettercompatfixes.historical.distanthorizons.TintGetterOverrideMixin;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

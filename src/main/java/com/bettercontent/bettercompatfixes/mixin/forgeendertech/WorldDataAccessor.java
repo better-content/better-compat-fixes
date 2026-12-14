@@ -10,6 +10,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 @Pseudo
 @Mixin(targets = "com.endertech.minecraft.forge.world.GameWorld$WorldData", remap = false)
 public interface WorldDataAccessor {
-    @Accessor("freshlyLoadedChunks")
-    Map<ChunkPos, Long> better_compat_fixes$getFreshlyLoadedChunks();
+    @Accessor("pendingChunks")
+    Map<ChunkPos, Long> better_compat_fixes$getPendingChunks();
 }

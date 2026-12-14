@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,16 +23,16 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 public abstract class ButcherKnifeSuccessfulCutWearMixin {
     private static final String NATIVE_DAMAGE = "Lslimeknights/tconstruct/library/tools/helper/ToolDamageUtil;"
             + "damageAnimated(Lslimeknights/tconstruct/library/tools/nbt/IToolStackView;"
-            + "ILnet/minecraft/world/entity/LivingEntity;)Z";
+            + "ILnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)Z";
 
     @WrapOperation(method = "mineBlock", at = @At(value = "INVOKE", target = NATIVE_DAMAGE, remap = false),
             require = 1, expect = 1, allow = 1, remap = false)
     private static boolean betterContentFixes$ordinarySuccessfulCut(IToolStackView nativeTool, int nativeDamage,
-            LivingEntity miner, Operation<Boolean> original, @Local(argsOnly = true) ItemStack tool,
+            LivingEntity miner, EquipmentSlot slot, Operation<Boolean> original, @Local(argsOnly = true) ItemStack tool,
             @Local(argsOnly = true) BlockState cut) {
         int amount = miner instanceof ServerPlayer player
                 ? ButcherKnifeDurability.nativeCutDamage(nativeDamage, tool, cut, player) : nativeDamage;
-        return original.call(nativeTool, amount, miner);
+        return original.call(nativeTool, amount, miner, slot);
     }
 
     @WrapOperation(method = "breakBlock(Lslimeknights/tconstruct/library/tools/nbt/IToolStackView;"
@@ -39,10 +40,10 @@ public abstract class ButcherKnifeSuccessfulCutWearMixin {
             at = @At(value = "INVOKE", target = NATIVE_DAMAGE, remap = false),
             require = 1, expect = 1, allow = 1, remap = false)
     private static boolean betterContentFixes$aoeSuccessfulCut(IToolStackView nativeTool, int nativeDamage,
-            LivingEntity miner, Operation<Boolean> original, @Local(argsOnly = true) ItemStack tool,
+            LivingEntity miner, EquipmentSlot slot, Operation<Boolean> original, @Local(argsOnly = true) ItemStack tool,
             @Local(argsOnly = true) ToolHarvestContext context) {
         int amount = ButcherKnifeDurability.nativeCutDamage(nativeDamage, tool, context.getState(),
                 miner instanceof ServerPlayer player ? player : null);
-        return original.call(nativeTool, amount, miner);
+        return original.call(nativeTool, amount, miner, slot);
     }
 }

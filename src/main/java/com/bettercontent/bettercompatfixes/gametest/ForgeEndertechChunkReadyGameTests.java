@@ -19,9 +19,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ForgeEndertechChunkReadyGameTests {
     @GameTest(templateNamespace = BetterContentFixes.MOD_ID, template = "daylight_platform", timeoutTicks = 40)
-    public static void nativeNotificationRetainsDeferredEntriesAndLoadedCallbacksAndTimeout(GameTestHelper helper) {
+    public static void nativeNotificationRetainsDeferredEntriesAndLoadedCallbacksUntilUnload(GameTestHelper helper) {
         var level = helper.getLevel();
-        var pending = ((WorldDataAccessor) GameWorld.getData(level)).better_compat_fixes$getFreshlyLoadedChunks();
+        var pending = ((WorldDataAccessor) GameWorld.getData(level)).better_compat_fixes$getPendingChunks();
         var loadedPos = new ChunkPos(helper.absolutePos(new BlockPos(2, 1, 2)));
         var loaded = level.getChunkSource().getChunkNow(loadedPos.x, loadedPos.z);
         var missing = new ChunkPos(1_250_001, -1_250_001);
@@ -35,16 +35,22 @@ public final class ForgeEndertechChunkReadyGameTests {
         try {
             pending.put(loadedPos, level.getGameTime() - 1);
             pending.put(missing, level.getGameTime() - 1);
-            var tick = new TickEvent.LevelTickEvent(LogicalSide.SERVER, TickEvent.Phase.START, level, () -> true);
+            GameWorld.WorldData.onLevelTick(new TickEvent.LevelTickEvent(LogicalSide.SERVER, TickEvent.Phase.START, level, () -> true));
+            helper.assertTrue(delivered.get() == 0 && pending.containsKey(loadedPos), "START must defer delivery until END");
+            var tick = new TickEvent.LevelTickEvent(LogicalSide.SERVER, TickEvent.Phase.END, level, () -> true);
             GameWorld.WorldData.onLevelTick(tick);
             helper.assertTrue(delivered.get() == 1 && !pending.containsKey(loadedPos), "preserve exactly one actual native FULL-chunk callback");
             helper.assertTrue(pending.containsKey(missing), "unavailable entry must retain its native retry state");
             helper.assertTrue(level.getChunkSource().getChunkNow(missing.x, missing.z) == null, "deferred notification must not generate terrain");
             pending.put(missing, level.getGameTime() - 100);
             GameWorld.WorldData.onLevelTick(tick);
-            helper.assertTrue(!pending.containsKey(missing), "preserve the native 100-tick expiry rather than inventing a scheduler");
+            helper.assertTrue(pending.containsKey(missing), "11.1.12 keeps deferred notifications until load or unload");
+            pending.put(loadedPos, level.getGameTime());
+            GameWorld.WorldData.onChunkUnload(new net.minecraftforge.event.level.ChunkEvent.Unload(loaded));
+            helper.assertTrue(!pending.containsKey(loadedPos) && pending.containsKey(missing),
+                    "native unload must remove only its own pending notification");
             helper.assertTrue(delivered.get() == 1, "native callback must not be duplicated");
-            helper.assertTrue(level.getChunkSource().getChunkNow(missing.x, missing.z) == null, "expiry must not generate terrain");
+            helper.assertTrue(level.getChunkSource().getChunkNow(missing.x, missing.z) == null, "deferred retries must not generate terrain");
         } finally {
             MinecraftForge.EVENT_BUS.unregister(listener);
             pending.remove(missing);

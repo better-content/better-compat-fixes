@@ -384,8 +384,8 @@ dependencies {
     compileOnly(fg.deobf("curse.maven:ars-nouveau-401955:6688854"))
     runtimeOnly(fg.deobf("curse.maven:pneumaticcraft-repressurized-281849:8411196"))
     runtimeOnly(fg.deobf(project.extra["bcFuelSdkAdpotherCoordinate"] as String))
-    compileOnly(fg.deobf("curse.maven:forgeendertech-244844:8554308"))
-    runtimeOnly(fg.deobf("curse.maven:forgeendertech-244844:8554308"))
+    compileOnly(fg.deobf("curse.maven:forgeendertech-244844:9919349"))
+    runtimeOnly(fg.deobf("curse.maven:forgeendertech-244844:9919349"))
     implementation(fg.deobf("com.simibubi.create:create-${property("minecraft_version")}:6.0.8-291:slim"))
     implementation(fg.deobf("net.createmod.ponder:Ponder-Forge-${property("minecraft_version")}:1.0.92"))
     compileOnly(fg.deobf("dev.engine-room.flywheel:flywheel-forge-api-${property("minecraft_version")}:1.0.5"))
@@ -1070,12 +1070,8 @@ val verifyRuntimeWeather2ResidentQueries by tasks.registering {
                     && storm.contains("m_7131_")) {
                 "Weather2 native creation/progression wrappers lack development/production selectors or resident FULL lookup"
             }
-            val endertech = bytecode("com/bettercontent/bettercompatfixes/mixin/forgeendertech/WorldDataChunkReadinessMixin.class")
-            check(endertech.contains("ChunkSource;hasChunk(II)Z") && endertech.contains("ChunkSource;m_5563_(II)Z")
-                    && endertech.contains("ServerLevel;getChunk(II)") && endertech.contains("ServerLevel;m_6325_(II)")
-                    && endertech.contains("m_7131_")) {
-                "ForgeEndertech notification adapter lacks native entrypoints/production resident-chunk lookup"
-            }
+            check(zip.getEntry("com/bettercontent/bettercompatfixes/mixin/forgeendertech/WorldDataChunkReadinessMixin.class") == null)
+            check(bytecode("com/bettercontent/bettercompatfixes/mixin/forgeendertech/WorldDataAccessor.class").contains("pendingChunks"))
             val seasonal = bytecode("com/bettercontent/bettercompatfixes/mixin/weather2/CoroUtilCompatibilityMixin.class")
             check(seasonal.contains("getAdjustedTemperature") && seasonal.contains("Level;getBiome(") && seasonal.contains("Level;m_204166_(")) {
                 "CoroUtil seasonal biome wrapper lacks native entrypoint/development/production selectors"
@@ -1087,7 +1083,7 @@ val verifyRuntimeWeather2ResidentQueries by tasks.registering {
             val config = bytecode("better_compat_fixes.mixins.json")
             check(config.contains("weather2.WeatherUtilBlockMixin") && config.contains("weather2.StormObjectMixin")
                     && config.contains("weather2.CoroUtilCompatibilityMixin")
-                    && config.contains("forgeendertech.WorldDataChunkReadinessMixin")
+                    && !config.contains("forgeendertech.WorldDataChunkReadinessMixin")
                     && config.contains("forgeendertech.WorldDataAccessor"))
         }
     }
