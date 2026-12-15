@@ -1,6 +1,7 @@
 package com.bettercontent.bettercompatfixes;
 
 import com.llamalad7.mixinextras.MixinExtrasBootstrap;
+import com.bettercontent.bettercompatfixes.client.ParCoolPlayerRendering;
 import com.bettercontent.bettercompatfixes.compat.AmbientSurfaceSpawnControl;
 import com.bettercontent.bettercompatfixes.compat.CuriosSlotPolicy;
 import com.bettercontent.bettercompatfixes.compat.FarmlandTrampleProtection;
@@ -35,6 +36,7 @@ import com.bettercontent.bettercompatfixes.compat.sleeping.SleepDangerInterrupti
 import com.bettercontent.bettercompatfixes.gametest.OptionalIntegrationGameTests;
 import com.bettercontent.bettercompatfixes.gametest.PotionStructureSanitizerGameTests;
 import com.bettercontent.bettercompatfixes.learning.ParCoolControlLearning;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterGameTestsEvent;
 import net.minecraftforge.fml.ModList;
@@ -42,6 +44,7 @@ import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 @Mod(BetterContentFixes.MOD_ID)
 public final class BetterContentFixes {
@@ -52,6 +55,9 @@ public final class BetterContentFixes {
         if (ModList.get().isLoaded("epicfight")) {
             StyleNetwork.register();
             MinecraftForge.EVENT_BUS.register(StyleEvents.class);
+            if (FMLEnvironment.dist == Dist.CLIENT && ModList.get().isLoaded("parcool")) {
+                MinecraftForge.EVENT_BUS.register(ParCoolPlayerRendering.class);
+            }
         }
         EmiDefaultsBootstrap.seedIfApplicable();
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, BcFixesConfig.SPEC);

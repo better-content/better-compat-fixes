@@ -317,6 +317,11 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith(POLLUTION_MIXIN_PREFIX)) {
             return mods != null && mods.getModFileById("adpother") != null;
         }
+        if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.oculus.Mellow")) {
+            return hasVersion(mods, "oculus", "1.8.0")
+                    && hasVersion(mods, "distanthorizons", "3.4.1")
+                    && hasVersion(mods, "embeddium", "0.3.31+mc1.20.1");
+        }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.oculus.DHCompatInternalMixin")) {
             return hasVersion(mods, "oculus", "1.8.0")
                     && hasVersion(mods, "distanthorizons", "3.4.1");

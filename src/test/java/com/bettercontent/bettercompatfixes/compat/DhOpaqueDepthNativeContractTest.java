@@ -55,6 +55,42 @@ final class DhOpaqueDepthNativeContractTest {
     }
 
     @Test
+    void mellowBridgeUsesPinnedMainViewAndProgramLifecycle() throws Exception {
+        String iris = "net/irisshaders/iris/";
+        try (var zip = new ZipFile(pinnedJar("bc.dhDepth.oculus", "984f774e71790deaec674c7587bd24e0711871b2").toFile())) {
+            var type = readClass(zip, iris + "compat/dh/IrisLodRenderProgram.class");
+            int builds = 0, updates = 0;
+            for (var method : type.methods) {
+                for (var instruction : method.instructions) {
+                    if (!(instruction instanceof MethodInsnNode call)) continue;
+                    if (method.name.equals("<init>") && call.owner.equals(iris + "gl/program/ProgramSamplers$Builder")
+                            && call.name.equals("build") && call.desc.equals("()L" + iris + "gl/program/ProgramSamplers;")) builds++;
+                    if (method.name.equals("fillUniformData") && call.owner.equals(iris + "gl/program/ProgramSamplers")
+                            && call.name.equals("update")) updates++;
+                }
+            }
+            assertEquals(1, builds);
+            assertEquals(1, updates);
+            assertTrue(type.methods.stream().anyMatch(m -> m.name.equals("free") && m.desc.equals("()V")));
+        }
+        String sodium = "me/jellysquid/mods/sodium/client/render/";
+        try (var zip = new ZipFile(pinnedJar("bc.dhDepth.embeddium", "bb2fa8f3e493af16af9160d049f96c614a1faf2f").toFile())) {
+            var world = readClass(zip, sodium + "SodiumWorldRenderer.class");
+            assertTrue(world.fields.stream().anyMatch(f -> f.name.equals("renderSectionManager")
+                    && f.desc.equals("L" + sodium + "chunk/RenderSectionManager;")));
+            var renderer = readClass(zip, sodium + "chunk/DefaultChunkRenderer.class");
+            assertTrue(renderer.methods.stream().anyMatch(m -> m.name.equals("getVisibleFaces")
+                    && m.desc.equals("(IIIIII)I") && (m.access & Opcodes.ACC_STATIC) != 0));
+        }
+        var config = JsonParser.parseString(Files.readString(Path.of("src/main/resources/better_compat_fixes.mixins.json")))
+                .getAsJsonObject();
+        for (String name : new String[]{"MellowLodProgramMixin", "MellowWorldRendererAccess", "MellowChunkRendererAccess"}) {
+            assertTrue(config.getAsJsonArray("client").asList().stream().anyMatch(v -> v.getAsString().equals("oculus." + name)));
+            assertFalse(config.getAsJsonArray("mixins").asList().stream().anyMatch(v -> v.getAsString().equals("oculus." + name)));
+        }
+    }
+
+    @Test
     void pinnedDhExposesTheDirectTransparencyApi() throws Exception {
         verifyTransparency(pinnedJar("bc.dhDepth.dh", "ce3814dd5971edda4d04c3a42ef0df5c6cf8e10d"), true);
         verifyTransparency(pinnedJar("bc.dhDepth.dh3", "b823027f82f214f7abd3de422923cb7cfd6ec2a3"), false);

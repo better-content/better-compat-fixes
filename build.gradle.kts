@@ -351,6 +351,10 @@ dependencies {
     add(markerRenderNativePins.name, "curse.maven:epic-fight-mod-405076:8049910")
     compileOnly(fg.deobf("curse.maven:realistic-block-physics-375616:6393411"))
     compileOnly(fg.deobf("curse.maven:realistic-physics-1030082:6026115"))
+    // Only Embeddium's own render-list types are used (no mapped Minecraft members).
+    val embeddium = "curse.maven:embeddium-908741:5681725"
+    compileOnly(embeddium)
+    add(dhDepthNativePins.name, embeddium)
     add(dhDepthNativePins.name, "curse.maven:oculus-581495:6020952")
     add(dhDepthNativePins.name, "curse.maven:distant-horizons-508933:10154159")
     // Keep the historical archive isolated from Gradle version conflict resolution.
@@ -1194,6 +1198,7 @@ tasks.test {
         systemProperty("bc.clientReload.iceandfire", reloadNatives.single { it.name.contains("5633453") }.absolutePath)
         systemProperty("bc.clientReload.tinkercompat", reloadNatives.single { it.name.contains("8684759") }.absolutePath)
         val natives = dhDepthNativePins.resolve()
+        systemProperty("bc.dhDepth.embeddium", natives.single { it.name.contains("5681725") }.absolutePath)
         systemProperty("bc.dhDepth.oculus", natives.single { it.name.contains("6020952") }.absolutePath)
         systemProperty("bc.dhDepth.dh", reloadNatives.single { it.name.contains("7375280") }.absolutePath)
         systemProperty("bc.dhDepth.dh3", natives.single { it.name.contains("10154159") }.absolutePath)
