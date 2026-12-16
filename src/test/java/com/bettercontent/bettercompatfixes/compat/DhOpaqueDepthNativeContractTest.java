@@ -84,9 +84,39 @@ final class DhOpaqueDepthNativeContractTest {
         }
         var config = JsonParser.parseString(Files.readString(Path.of("src/main/resources/better_compat_fixes.mixins.json")))
                 .getAsJsonObject();
-        for (String name : new String[]{"MellowLodProgramMixin", "MellowWorldRendererAccess", "MellowChunkRendererAccess"}) {
+        for (String name : new String[]{"MellowLodProgramMixin", "MellowWorldRendererAccess", "MellowChunkRendererAccess",
+                "MellowAquaticPlantMixin"}) {
             assertTrue(config.getAsJsonArray("client").asList().stream().anyMatch(v -> v.getAsString().equals("oculus." + name)));
             assertFalse(config.getAsJsonArray("mixins").asList().stream().anyMatch(v -> v.getAsString().equals("oculus." + name)));
+        }
+    }
+
+    @Test
+    void aquaticPlantHookFollowsModelExemptionAndCoversColorAndFaceSelection() throws Exception {
+        try (var zip = new ZipFile(pinnedJar("bc.dhDepth.dh3", "b823027f82f214f7abd3de422923cb7cfd6ec2a3").toFile())) {
+            var type = readClass(zip, "com/seibel/distanthorizons/core/dataObjects/transformers/FullDataToRenderDataTransformer.class");
+            var callers = new java.util.HashSet<String>();
+            int anchors = 0;
+            for (var method : type.methods) {
+                boolean checkedModel = false, returnedForModel = false;
+                for (var insn : method.instructions) {
+                    if (insn instanceof MethodInsnNode call && call.owner.equals(type.name)
+                            && call.name.equals("isReplacedWithWater")) callers.add(method.name);
+                    if (!method.name.equals("isReplacedWithWater")) continue;
+                    if (checkedModel && insn.getOpcode() == Opcodes.IRETURN) returnedForModel = true;
+                    if (!(insn instanceof MethodInsnNode call)) continue;
+                    if (call.name.equals("isDrawnAsModel")) checkedModel = true;
+                    if (call.name.equals("getWaterSubsurfaceReplacementBlocks")) {
+                        assertTrue(returnedForModel);
+                        assertEquals("com/seibel/distanthorizons/core/wrapperInterfaces/IWrapperFactory", call.owner);
+                        assertEquals("(Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)"
+                                + "Lit/unimi/dsi/fastutil/objects/ObjectOpenHashSet;", call.desc);
+                        anchors++;
+                    }
+                }
+            }
+            assertEquals(1, anchors);
+            assertEquals(java.util.Set.of("setRenderColumnView", "applyTopBlockData"), callers);
         }
     }
 

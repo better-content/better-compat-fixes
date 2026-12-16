@@ -2,6 +2,7 @@ package com.bettercontent.bettercompatfixes;
 
 import com.llamalad7.mixinextras.MixinExtrasBootstrap;
 import com.bettercontent.bettercompatfixes.client.ParCoolPlayerRendering;
+import com.bettercontent.bettercompatfixes.client.starcatcher.RodTips;
 import com.bettercontent.bettercompatfixes.compat.AmbientSurfaceSpawnControl;
 import com.bettercontent.bettercompatfixes.compat.CuriosSlotPolicy;
 import com.bettercontent.bettercompatfixes.compat.FarmlandTrampleProtection;
@@ -57,6 +58,9 @@ public final class BetterContentFixes {
             MinecraftForge.EVENT_BUS.register(StyleEvents.class);
             if (FMLEnvironment.dist == Dist.CLIENT && ModList.get().isLoaded("parcool")) {
                 MinecraftForge.EVENT_BUS.register(ParCoolPlayerRendering.class);
+            }
+            if (FMLEnvironment.dist == Dist.CLIENT && ModList.get().isLoaded("starcatcher")) {
+                MinecraftForge.EVENT_BUS.register(RodTips.class);
             }
         }
         EmiDefaultsBootstrap.seedIfApplicable();

@@ -14,7 +14,7 @@ CHUNK_IO_CLASS = 'com.bettercontent.bettercompatfixes.mixin.minecraft.IOWorkerPe
 # this guard into a count-only wildcard or permit moving a test config to main.
 EXPECTED_CONFIGS = {
     'main/resources/better_compat_fixes' + suffix + '.mixins.json'
-    for suffix in ('', '.bumblezone_config', '.caravan', '.chopping', '.chunk_io', '.deepvoid_metadata', '.moonlight_platform', '.oc2r', '.optional_tinker_skins', '.registrate', '.startup_abi', '.tcon_combat_first', '.urn', '.vibration_interface')
+    for suffix in ('', '.bumblezone_config', '.caravan', '.chopping', '.chunk_io', '.deepvoid_metadata', '.incubator', '.moonlight_platform', '.oc2r', '.optional_tinker_skins', '.registrate', '.startup_abi', '.tcon_combat_first', '.urn', '.vibration_interface')
 } | {
     'test/resources/better_compat_fixes.tooltip_fixture.mixins.json',
     'nativeFixture/resources/better_compat_fixes.native_fixture.mixins.json',

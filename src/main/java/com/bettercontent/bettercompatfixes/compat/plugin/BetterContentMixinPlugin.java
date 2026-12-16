@@ -140,6 +140,10 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
             return hasVersion(mods, "tconstruct", "3.12.1.231")
                     && hasVersion(mods, "diet", "2.1.1+1.20.1");
         }
+        if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.starcatcher.")) {
+            return hasVersion(mods, "starcatcher", "5.0-FORGE-1.20.1")
+                    && hasVersion(mods, "epicfight", "20.14.17");
+        }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.aetherepicfight.")) {
             return hasVersion(mods, "aether", "1.20.1-1.5.2-neoforge")
                     && hasVersion(mods, "curios", "5.14.1+1.20.1")
@@ -156,6 +160,9 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.prettypipes.")) {
             return hasVersion(mods, "prettypipes", "1.15.0") && hasMods(mods, "pneumaticcraft");
         }
+        if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.fowlplay.TargetingUtilsMixin")) {
+            return hasVersion(mods, "fowlplay", "1.2.4");
+        }
         if (mixinClassName.startsWith("com.bettercontent.bettercompatfixes.mixin.forgeendertech.")) {
             return hasVersion(mods, "forgeendertech", "11.1.12.0");
         }
@@ -164,6 +171,8 @@ public final class BetterContentMixinPlugin implements IMixinConfigPlugin {
                     && hasVersion(mods, "coroutil", "1.20.1-1.3.7");
         }
         if (mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.weather2.WeatherUtilBlockMixin")
+                || mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.weather2.CloudParticleRangeMixin")
+                || mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.weather2.CloudProjectionMixin")
                 || mixinClassName.equals("com.bettercontent.bettercompatfixes.mixin.weather2.StormObjectMixin")) {
             return hasVersion(mods, "weather2", "1.20.1-2.8.3");
         }

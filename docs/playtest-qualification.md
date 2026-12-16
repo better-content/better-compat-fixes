@@ -2,6 +2,10 @@
 
 **Status: source inventory only; no tests were run for this authoring pass.** Build 69 is a selected candidate *reference*, not authorization to execute or evidence that this checkout's source is in its staged JAR. Compare the candidate artifact's digest and contents against the pack manifest before attributing any result to it. The friends' shared-world playtest has not started. Do not promote this document or a passing isolated test to a release decision.
 
+## Incubator compatibility transferred from Exploration Load Control
+
+The required `better_compat_fixes.incubator.mixins.json` hooks target TFTH 0.4. Check both inside and outside `the_deep_void:deep_void`: only that dimension permits incubator events and servant spawns. Verify the 4,096-probe loaded-only search, 32-read servant column bound and no-site behavior at chunk edges. Unit tests do not prove live mixin application.
+
 ## Primary shipped gameplay promise and acquisition
 
 This is a compatibility/stabilization mod, not a new progression tree: its `@Mod` entrypoint (`src/main/java/com/bettercontent/bettercompatfixes/BetterContentFixes.java`) registers conditional hooks for farmland and decorative-vegetation trampling, ambient spawns, fluid mixing, backpack/Curios equipment, sleep interruption, and optional upstream integrations. `src/main/java/com/bettercontent/bettercompatfixes/mixin/` contains the version-sensitive upstream repairs. A player should be able to use the *existing* items and mechanics of the installed mods without crashes, broken interactions or damaged saves; optional integrations must not require absent mods. This is the source's implemented behavior, **not** a claim that every hook is verified in build 69 or on a live multiplayer server.

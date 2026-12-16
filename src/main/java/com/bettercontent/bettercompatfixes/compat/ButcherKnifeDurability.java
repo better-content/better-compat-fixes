@@ -1,15 +1,20 @@
 package com.bettercontent.bettercompatfixes.compat;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.registries.ForgeRegistries;
 
 public final class ButcherKnifeDurability {
     private static final ResourceLocation BUTCHER_KNIFE =
             ResourceLocation.fromNamespaceAndPath("additionalweaponry", "butcher_knife");
+
+    private static final TagKey<Block> CUT_TARGETS = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath("kubejs", "butcher_knife_cuts"));
 
     private ButcherKnifeDurability() {
     }
@@ -19,8 +24,6 @@ public final class ButcherKnifeDurability {
     public static int nativeCutDamage(int nativeDamage, ItemStack tool, BlockState cut, ServerPlayer player) {
         if ((nativeDamage != 0 && nativeDamage != 1) || player == null || player.isCreative() || player.getMainHandItem() != tool
                 || !BUTCHER_KNIFE.equals(ForgeRegistries.ITEMS.getKey(tool.getItem()))) return nativeDamage;
-        if (cut.is(Blocks.GRASS) || cut.is(Blocks.TALL_GRASS)
-                || cut.is(Blocks.FERN) || cut.is(Blocks.LARGE_FERN)) return 3;
-        return nativeDamage;
+        return cut.is(CUT_TARGETS) ? 3 : nativeDamage;
     }
 }

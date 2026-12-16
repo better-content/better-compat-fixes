@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "com.bettercontent.bettercompatfixes.mixin",
+  "plugin": "com.bettercontent.bettercompatfixes.compat.plugin.BetterContentMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "thefleshthathates.TFTHIncubatorSpawnMixin",
+    "thefleshthathates.TFTHIncubatorHabitatMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -437,6 +437,7 @@ dependencies {
     compileOnly(fg.deobf("curse.maven:parcool-482378:9415747"))
     add(parCoolNativePins.name, "curse.maven:parcool-482378:9415747")
     compileOnly(fg.deobf("curse.maven:sleeping-overhaul-2-887716:6471182"))
+    compileOnly(fg.deobf("curse.maven:the-flesh-that-hates-852739:5235839"))
     compileOnly(fg.deobf("curse.maven:distant-horizons-508933:10154159"))
     testImplementation(fg.deobf("curse.maven:distant-horizons-508933:10154159"))
     add(sgiNativePins.name, "curse.maven:structure-generation-improver-1473087:9681427")
@@ -508,7 +509,7 @@ tasks.named<Jar>("jar") {
     from(urnMixins.output)
     from(chunkIoMixins.output)
     manifest.attributes("FMLAT" to "accesstransformer.cfg")
-    manifest.attributes("MixinConfigs" to "better_compat_fixes.mixins.json,better_compat_fixes.chopping.mixins.json,better_compat_fixes.caravan.mixins.json,better_compat_fixes.oc2r.mixins.json,better_compat_fixes.urn.mixins.json,better_compat_fixes.registrate.mixins.json,better_compat_fixes.chunk_io.mixins.json,better_compat_fixes.startup_abi.mixins.json,better_compat_fixes.moonlight_platform.mixins.json,better_compat_fixes.deepvoid_metadata.mixins.json,better_compat_fixes.bumblezone_config.mixins.json,better_compat_fixes.vibration_interface.mixins.json,better_compat_fixes.tcon_combat_first.mixins.json,better_compat_fixes.optional_tinker_skins.mixins.json")
+    manifest.attributes("MixinConfigs" to "better_compat_fixes.mixins.json,better_compat_fixes.chopping.mixins.json,better_compat_fixes.caravan.mixins.json,better_compat_fixes.oc2r.mixins.json,better_compat_fixes.urn.mixins.json,better_compat_fixes.registrate.mixins.json,better_compat_fixes.chunk_io.mixins.json,better_compat_fixes.startup_abi.mixins.json,better_compat_fixes.moonlight_platform.mixins.json,better_compat_fixes.deepvoid_metadata.mixins.json,better_compat_fixes.bumblezone_config.mixins.json,better_compat_fixes.vibration_interface.mixins.json,better_compat_fixes.tcon_combat_first.mixins.json,better_compat_fixes.incubator.mixins.json,better_compat_fixes.optional_tinker_skins.mixins.json")
     filesMatching(listOf("better_compat_fixes.chopping.refmap.json", "better_compat_fixes.caravan.refmap.json", "better_compat_fixes.urn.refmap.json", "better_compat_fixes.chunk_io.refmap.json")) {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
@@ -702,6 +703,7 @@ mixin {
     config("better_compat_fixes.urn.mixins.json")
     config("better_compat_fixes.oc2r.mixins.json")
     config("better_compat_fixes.caravan.mixins.json")
+    config("better_compat_fixes.incubator.mixins.json")
     config("better_compat_fixes.mixins.json")
     config("better_compat_fixes.chopping.mixins.json")
 }
